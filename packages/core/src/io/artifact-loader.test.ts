@@ -1,7 +1,6 @@
 import * as os from 'os';
 import * as path from 'path';
 
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import {
   loadTestCatalog,
   loadTestManifest,

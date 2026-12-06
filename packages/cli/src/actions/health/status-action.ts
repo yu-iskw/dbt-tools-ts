@@ -168,7 +168,6 @@ export async function statusAction(
       readiness = 'full';
     }
 
-    // Latest modified artifact
     let latestModifiedAt: string | undefined;
     let latestAgeSeconds: number | undefined;
 

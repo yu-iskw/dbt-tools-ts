@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useSyncedDocumentTheme } from '@web/hooks/use-theme';
 import { groupIntoBundles } from '@web/lib/analysis-workspace/bundle-layout';
+import { writeStoredString } from '@web/lib/safe-storage';
 
 import {
   AXIS_TOP,
@@ -86,11 +87,7 @@ export function GanttChart({
   const activeMode: DisplayMode = canShowTimestamps ? displayMode : 'duration';
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(TIMELINE_TIMEZONE_STORAGE_KEY, timeZone);
-    } catch {
-      // ignore localStorage failures
-    }
+    writeStoredString(TIMELINE_TIMEZONE_STORAGE_KEY, timeZone);
   }, [timeZone]);
 
   const { effectiveLabelW, maxLabelW, onLabelColumnWidthDrag } =

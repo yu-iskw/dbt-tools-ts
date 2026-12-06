@@ -52,6 +52,17 @@ const DESC_SCHEMA_FILTER_PATH = 'Filter by file path substring';
 const DESC_SCHEMA_ARG_UNIQUE_DISCOVER = 'unique_id or discover query string';
 const DESC_FIELDS = 'Comma-separated list of fields to include in response (e.g., unique_id,name)';
 
+const OUTPUT_MODE_OPTIONS: SchemaOption[] = [
+  { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
+  { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+];
+
+const PACKAGE_TAG_PATH_FILTER_OPTIONS: SchemaOption[] = [
+  { name: '--package', type: TYPE_STRING, description: DESC_SCHEMA_FILTER_PACKAGE },
+  { name: '--tag', type: TYPE_STRING, description: DESC_SCHEMA_FILTER_TAG },
+  { name: '--path', type: TYPE_STRING, description: DESC_SCHEMA_FILTER_PATH },
+];
+
 function getArtifactRootCliSchemaOptions(): SchemaOption[] {
   return [
     {
@@ -187,8 +198,7 @@ function getQueryExecutionsCommonOptions(): SchemaOption[] {
       description: 'Maximum execution time in seconds',
     },
     { name: '--fields', type: TYPE_STRING, description: DESC_FIELDS },
-    { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-    { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+    ...OUTPUT_MODE_OPTIONS,
     ...getArtifactRootCliSchemaOptions(),
   ];
 }
@@ -213,8 +223,7 @@ function getRunSummarySchema(): CommandSchema {
     arguments: [],
     options: [
       { name: '--fields', type: TYPE_STRING, description: DESC_FIELDS },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       ...getArtifactRootCliSchemaOptions(),
     ],
     output_format: OUTPUT_JSON_OR_HUMAN,
@@ -259,8 +268,7 @@ function getDepsSchemaOptions(): SchemaOption[] {
       description:
         'Output upstream dependencies in topological build order (only with --direction upstream)',
     },
-    { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-    { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+    ...OUTPUT_MODE_OPTIONS,
     ...getArtifactRootCliSchemaOptions(),
   ];
 }
@@ -305,9 +313,6 @@ function getSchemaCommandSchema(): CommandSchema {
   };
 }
 
-/**
- * Get schema for a specific command
- */
 export function getCommandSchema(command: string): CommandSchema | null {
   const schemas = getAllSchemas();
   const schema = getObjectProperty(schemas as Record<string, unknown>, command);
@@ -325,21 +330,7 @@ function getInventorySchema(): CommandSchema {
         type: TYPE_STRING,
         description: 'Filter by resource type(s), comma-separated (e.g. model,test)',
       },
-      {
-        name: '--package',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_PACKAGE,
-      },
-      {
-        name: '--tag',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_TAG,
-      },
-      {
-        name: '--path',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_PATH,
-      },
+      ...PACKAGE_TAG_PATH_FILTER_OPTIONS,
       {
         name: '--fields',
         type: TYPE_STRING,
@@ -355,8 +346,7 @@ function getInventorySchema(): CommandSchema {
         type: TYPE_NUMBER,
         description: 'Skip N entries after sort (requires --limit)',
       },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       ...getArtifactRootCliSchemaOptions(),
     ],
     output_format: OUTPUT_JSON_OR_HUMAN,
@@ -399,8 +389,7 @@ function getTimelineSchema(): CommandSchema {
         values: ['json', 'table', 'csv'],
         description: 'Output format (default: json in non-TTY, table in TTY)',
       },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       ...getArtifactRootCliSchemaOptions(),
     ],
     output_format: 'json, table, or csv',
@@ -427,21 +416,7 @@ function getDiscoverSchema(): CommandSchema {
         type: TYPE_STRING,
         description: 'Filter by resource type(s), comma-separated',
       },
-      {
-        name: '--package',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_PACKAGE,
-      },
-      {
-        name: '--tag',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_TAG,
-      },
-      {
-        name: '--path',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_PATH,
-      },
+      ...PACKAGE_TAG_PATH_FILTER_OPTIONS,
       {
         name: '--limit',
         type: TYPE_NUMBER,
@@ -452,8 +427,7 @@ function getDiscoverSchema(): CommandSchema {
         type: TYPE_STRING,
         description: DESC_FIELDS,
       },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       { name: OPT_TRACE, type: TYPE_BOOLEAN, description: DESC_TRACE },
       ...getArtifactRootCliSchemaOptions(),
     ],
@@ -480,8 +454,7 @@ function getExplainSchema(): CommandSchema {
         type: TYPE_STRING,
         description: DESC_FIELDS,
       },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       { name: OPT_TRACE, type: TYPE_BOOLEAN, description: DESC_TRACE },
       ...getArtifactRootCliSchemaOptions(),
     ],
@@ -502,8 +475,7 @@ function getDiagnoseRunSchema(): CommandSchema {
         type: TYPE_STRING,
         description: DESC_FIELDS,
       },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       ...getArtifactRootCliSchemaOptions(),
     ],
     output_format: OUTPUT_JSON_OR_HUMAN,
@@ -529,8 +501,7 @@ function getDiagnoseNodeSchema(): CommandSchema {
         type: TYPE_STRING,
         description: DESC_FIELDS,
       },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       ...getArtifactRootCliSchemaOptions(),
     ],
     output_format: OUTPUT_JSON_OR_HUMAN,
@@ -572,8 +543,7 @@ function getExportIntentSchema(): CommandSchema {
         type: TYPE_STRING,
         description: DESC_FIELDS,
       },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       ...getArtifactRootCliSchemaOptions(),
     ],
     output_format: OUTPUT_JSON_OR_HUMAN,
@@ -598,21 +568,7 @@ function getSearchSchema(): CommandSchema {
         type: TYPE_STRING,
         description: 'Filter by resource type(s), comma-separated',
       },
-      {
-        name: '--package',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_PACKAGE,
-      },
-      {
-        name: '--tag',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_TAG,
-      },
-      {
-        name: '--path',
-        type: TYPE_STRING,
-        description: DESC_SCHEMA_FILTER_PATH,
-      },
+      ...PACKAGE_TAG_PATH_FILTER_OPTIONS,
       {
         name: '--fields',
         type: TYPE_STRING,
@@ -628,8 +584,7 @@ function getSearchSchema(): CommandSchema {
         type: TYPE_NUMBER,
         description: 'Skip N matches after sort (requires --limit)',
       },
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
+      ...OUTPUT_MODE_OPTIONS,
       ...getArtifactRootCliSchemaOptions(),
     ],
     output_format: OUTPUT_JSON_OR_HUMAN,
@@ -642,19 +597,12 @@ function getStatusSchema(): CommandSchema {
     command: 'status',
     description: 'Report dbt artifact presence, modification times, and analysis readiness',
     arguments: [],
-    options: [
-      { name: OPT_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_JSON },
-      { name: OPT_NO_JSON, type: TYPE_BOOLEAN, description: DESC_FORCE_HUMAN },
-      ...getArtifactRootCliSchemaOptions(),
-    ],
+    options: [...OUTPUT_MODE_OPTIONS, ...getArtifactRootCliSchemaOptions()],
     output_format: OUTPUT_JSON_OR_HUMAN,
     example: 'dbt-tools status --dbt-target ./target',
   };
 }
 
-/**
- * Get all command schemas
- */
 export function getAllSchemas(): Record<string, CommandSchema> {
   const raw = {
     summary: getSummarySchema(),

@@ -34,9 +34,6 @@ export interface DependencyTreeNode {
   [key: string]: unknown;
 }
 
-/**
- * Dependency result in tree format
- */
 export interface DependencyResultTree {
   resource_id: string;
   direction: 'downstream' | 'upstream';

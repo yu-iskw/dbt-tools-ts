@@ -9,7 +9,6 @@ export function validateSafePath(pathInput: string): void {
     throw new Error('Path must be a non-empty string');
   }
 
-  // Check for path traversal patterns
   const normalized = pathInput.replace(/\\/g, '/');
   if (
     normalized.includes('../') ||
@@ -82,9 +81,7 @@ export function validateNoPreEncoding(input: string): void {
     return;
   }
 
-  // Check for URL encoding patterns
   if (input.includes('%')) {
-    // Check for common encoded traversal patterns
     const lowerInput = input.toLowerCase();
     if (
       lowerInput.includes('%2e%2e') ||

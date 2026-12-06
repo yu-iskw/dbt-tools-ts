@@ -5,7 +5,6 @@ import { loadTestManifest, loadTestRunResults } from 'dbt-artifacts-parser/test-
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ArtifactTargetNotConfiguredError } from '../errors/artifact-target-not-configured-error';
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import { DBT_MANIFEST_JSON, DBT_RUN_RESULTS_JSON } from '../io/artifact-filenames';
 import {
   mkdtempValidated,

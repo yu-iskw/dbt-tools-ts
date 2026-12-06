@@ -4,14 +4,8 @@
 import * as path from 'node:path';
 
 import {
-  ManifestGraph,
-  loadManifest,
-  loadRunResults,
+  type ManifestGraph,
   buildNodeExecutionsFromRunResults,
-  existsValidated,
-  validateSafePath,
-  FieldFilter,
-  formatOutput,
   shouldOutputJSON,
   searchRunResults,
   type GraphNodeAttributes,
@@ -21,9 +15,10 @@ import {
 } from '@dbt-tools/core';
 
 import {
-  resolveCliArtifactPaths,
+  loadRunArtifactsWithOptionalGraph,
   type ArtifactRootCliOptions,
 } from '../../internal/cli-artifact-resolve';
+import { printJsonOutput } from '../../internal/cli-json-output';
 import { parseListOffset, resolveFailuresLimit } from '../../internal/cli-pagination';
 
 export type FailuresOptions = ArtifactRootCliOptions & {
@@ -280,25 +275,8 @@ export async function failuresAction(
   handleError: (error: unknown, preferStructuredErrors: boolean) => void,
 ): Promise<void> {
   try {
-    const paths = await resolveCliArtifactPaths(
-      { dbtTarget: options.dbtTarget },
-      { manifest: false, runResults: true },
-    );
-    validateSafePath(paths.runResults);
-
-    const hasManifest = existsValidated(paths.manifest);
-    if (hasManifest) {
-      validateSafePath(paths.manifest);
-    }
-
-    const runResults = loadRunResults(paths.runResults);
-    let graph: ManifestGraph | undefined;
-    let adapterType: string | null | undefined;
-    if (hasManifest) {
-      const manifest = loadManifest(paths.manifest);
-      graph = new ManifestGraph(manifest);
-      adapterType = manifest.metadata?.adapter_type ?? null;
-    }
+    const { runResultsPath, runResults, graph, adapterType } =
+      await loadRunArtifactsWithOptionalGraph(options);
 
     const executions = buildNodeExecutionsFromRunResults(runResults, adapterType);
     const filtered = filterExecutions(executions, options.status);
@@ -338,7 +316,7 @@ export async function failuresAction(
 
     const output: FailuresOutput = {
       schema_version: 1,
-      target_dir: path.dirname(paths.runResults),
+      target_dir: path.dirname(runResultsPath),
       ...(invocation ? { invocation } : {}),
       summary: {
         statuses: countStatuses(sorted),
@@ -355,11 +333,7 @@ export async function failuresAction(
 
     const useJson = shouldOutputJSON(options.json, options.noJson);
     if (useJson) {
-      let out: unknown = output;
-      if (options.fields) {
-        out = FieldFilter.filterFields(output, options.fields);
-      }
-      console.log(formatOutput(out, true));
+      printJsonOutput(output, options.fields);
     } else {
       console.log(formatFailuresHuman(output));
     }

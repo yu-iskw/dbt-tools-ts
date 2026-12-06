@@ -21,7 +21,6 @@ export const athenaAdapterResponseParser: AdapterResponseParser = {
       return { rawKeys: [] };
     }
 
-    // Athena-specific: data_scanned_in_bytes maps to canonical bytesProcessed
     const bytesProcessed = readFiniteNumber(input, 'data_scanned_in_bytes');
 
     return mergeWithBaseFields(input, {
@@ -30,7 +29,6 @@ export const athenaAdapterResponseParser: AdapterResponseParser = {
   },
 
   canParse(input: unknown): boolean {
-    // Athena typically has data_scanned_in_bytes
     if (!isPlainObject(input)) return false;
     return 'data_scanned_in_bytes' in input;
   },

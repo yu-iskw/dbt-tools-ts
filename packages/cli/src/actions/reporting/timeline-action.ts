@@ -134,7 +134,6 @@ export function formatTimeline(result: TimelineResult): string {
   return lines.join('\n');
 }
 
-/** Format timeline as CSV */
 export function formatTimelineCsv(entries: TimelineEntry[]): string {
   const descriptors = getPresentAdapterMetricDescriptors(
     entries.map((entry) => entry.adapter_metrics),
@@ -303,9 +302,6 @@ function formatTimelineOutput(result: TimelineResult, options: TimelineOptions):
   return formatOutput(result, true);
 }
 
-/**
- * Timeline action handler
- */
 export async function timelineAction(
   options: TimelineOptions,
   handleError: (error: unknown, preferStructuredErrors: boolean) => void,
@@ -326,7 +322,6 @@ export async function timelineAction(
     let executions = applyTimelineFilters(context.executions, options);
     executions = sortTimelineExecutions(executions, sortKey);
 
-    // Top N
     if (options.top !== undefined && options.top > 0) {
       executions = executions.slice(0, options.top);
     }

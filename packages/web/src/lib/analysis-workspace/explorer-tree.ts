@@ -257,7 +257,6 @@ export function projectRootBranchId(projectName: string | null): string {
   return `project:branch:${label}`;
 }
 
-// eslint-disable-next-line sonarjs/cognitive-complexity -- explorer tree cases
 export function buildExplorerTree(
   resources: ResourceNode[],
   mode: AssetExplorerMode,
@@ -306,6 +305,31 @@ export function buildExplorerTree(
     return branch;
   };
 
+  const insertResourceLeaf = (
+    resource: ResourceNode,
+    branchLabels: string[],
+    branchIdPrefix: string[],
+    topSiblings: ExplorerTreeNode[],
+    topParentIds: string[],
+  ): void => {
+    const parentIds = [...topParentIds];
+    let siblings = topSiblings;
+
+    for (let index = 0; index < branchLabels.length; index += 1) {
+      const branchId = `${mode}:branch:${[...branchIdPrefix, ...branchLabels.slice(0, index + 1)].join('/')}`;
+      const branch = ensureBranch(siblings, branchId, branchLabels.at(index)!, [...parentIds]);
+      parentIds.push(branchId);
+      siblings = branch.children;
+    }
+
+    const leaf = createResourceNode(`${mode}:resource:${resource.uniqueId}`, resource, parentIds);
+    const stats = resourceTestStats.get(resource.uniqueId);
+    if (stats && testStatsHasAttention(stats)) {
+      leaf.testStats = stats;
+    }
+    siblings.push(leaf);
+  };
+
   if (mode === 'project') {
     const rootLabel = projectName ?? 'Workspace';
     const rootId = projectRootBranchId(projectName);
@@ -313,24 +337,13 @@ export function buildExplorerTree(
 
     for (const resource of nonTestResources) {
       if (!getProjectFilePath(resource)) continue;
-      const directories = getProjectDirectorySegments(resource);
-      const parentIds: string[] = [root.id];
-      let siblings = root.children;
-
-      for (let index = 0; index < directories.length; index += 1) {
-        const segment = directories.at(index)!;
-        const branchId = `${mode}:branch:${[rootLabel, ...directories.slice(0, index + 1)].join('/')}`;
-        const branch = ensureBranch(siblings, branchId, segment, [...parentIds]);
-        parentIds.push(branchId);
-        siblings = branch.children;
-      }
-
-      const leaf = createResourceNode(`${mode}:resource:${resource.uniqueId}`, resource, parentIds);
-      const stats = resourceTestStats.get(resource.uniqueId);
-      if (stats && testStatsHasAttention(stats)) {
-        leaf.testStats = stats;
-      }
-      siblings.push(leaf);
+      insertResourceLeaf(
+        resource,
+        getProjectDirectorySegments(resource),
+        [rootLabel],
+        root.children,
+        [root.id],
+      );
     }
 
     applyTestStats(roots);
@@ -343,23 +356,7 @@ export function buildExplorerTree(
     if (segments.length === 0) {
       continue;
     }
-    const parentIds: string[] = [];
-    let siblings = roots;
-
-    for (let index = 0; index < segments.length; index += 1) {
-      const segment = segments.at(index)!;
-      const branchId = `${mode}:branch:${segments.slice(0, index + 1).join('/')}`;
-      const branch = ensureBranch(siblings, branchId, segment, [...parentIds]);
-      parentIds.push(branchId);
-      siblings = branch.children;
-    }
-
-    const leaf = createResourceNode(`${mode}:resource:${resource.uniqueId}`, resource, parentIds);
-    const stats = resourceTestStats.get(resource.uniqueId);
-    if (stats && testStatsHasAttention(stats)) {
-      leaf.testStats = stats;
-    }
-    siblings.push(leaf);
+    insertResourceLeaf(resource, segments, [], roots, []);
   }
 
   applyTestStats(roots);

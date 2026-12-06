@@ -9,47 +9,19 @@
  * - location: dataset location
  * - job_id: BigQuery job ID (maps to canonical queryId)
  *
- * Also preserves generic fields via base field extraction.
+ * All of these are base fields, so parsing is the shared base-field extraction.
  */
 
-import { readFiniteNumber, readNonEmptyString, isPlainObject } from '../../metrics';
+import { isPlainObject } from '../../metrics';
 
-import { mergeWithBaseFields } from './base';
+import { createBaseFieldsParser } from './base';
 
-import type { AdapterResponseMetrics } from '../../metrics';
 import type { AdapterResponseParser } from '../types';
 
 export const bigqueryAdapterResponseParser: AdapterResponseParser = {
-  name: 'bigquery',
-
-  parse(input: unknown): AdapterResponseMetrics {
-    if (!isPlainObject(input)) {
-      return { rawKeys: [] };
-    }
-
-    // BigQuery-specific fields (override base if both present)
-    const bytesProcessed = readFiniteNumber(input, 'bytes_processed');
-    const bytesBilled = readFiniteNumber(input, 'bytes_billed');
-    const slotMs = readFiniteNumber(input, 'slot_ms');
-    const projectId = readNonEmptyString(input, 'project_id');
-    const location = readNonEmptyString(input, 'location');
-
-    // BigQuery uses job_id as primary identifier; map to canonical queryId
-    // but also check for query_id as fallback
-    const queryId = readNonEmptyString(input, 'query_id') ?? readNonEmptyString(input, 'job_id');
-
-    return mergeWithBaseFields(input, {
-      ...(bytesProcessed !== undefined ? { bytesProcessed } : {}),
-      ...(bytesBilled !== undefined ? { bytesBilled } : {}),
-      ...(slotMs !== undefined ? { slotMs } : {}),
-      ...(queryId !== undefined ? { queryId } : {}),
-      ...(projectId !== undefined ? { projectId } : {}),
-      ...(location !== undefined ? { location } : {}),
-    });
-  },
+  ...createBaseFieldsParser('bigquery'),
 
   canParse(input: unknown): boolean {
-    // BigQuery typically has bytes_processed, bytes_billed, or job_id
     if (!isPlainObject(input)) return false;
     return (
       'bytes_processed' in input ||

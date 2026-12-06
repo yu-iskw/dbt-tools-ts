@@ -1,3 +1,5 @@
+import { readStoredString } from '@web/lib/safe-storage';
+
 import type {
   AssetViewState,
   LineageViewState,
@@ -213,13 +215,8 @@ export function buildInitialLineageViewState(search: string): LineageViewState {
 export const SIDEBAR_STORAGE_KEY = 'dbt-tools.sidebarCollapsed';
 
 export function getInitialSidebarCollapsed(fallback = true): boolean {
-  try {
-    const stored = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
-    if (stored !== null) return stored === 'true';
-  } catch {
-    // ignore
-  }
-  return fallback;
+  const stored = readStoredString(SIDEBAR_STORAGE_KEY);
+  return stored === null ? fallback : stored === 'true';
 }
 
 export function isNavigationTargetActive(

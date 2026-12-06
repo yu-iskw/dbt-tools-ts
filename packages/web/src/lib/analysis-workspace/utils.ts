@@ -193,10 +193,7 @@ export function matchesAssetMaterializationKind(
   return activeKinds.has(kind);
 }
 
-export function matchesExecution(row: ExecutionRow, query: string): boolean {
-  if (!query) return true;
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) return true;
+export function executionRowSearchFields(row: ExecutionRow): string[] {
   const sem = row.semantics;
   const semBits = sem
     ? [
@@ -215,7 +212,14 @@ export function matchesExecution(row: ExecutionRow, query: string): boolean {
     row.status,
     row.threadId ?? '',
     ...semBits,
-  ].some((value) => value.toLowerCase().includes(normalized));
+  ];
+}
+
+export function matchesExecution(row: ExecutionRow, query: string): boolean {
+  if (!query) return true;
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return true;
+  return executionRowSearchFields(row).some((value) => value.toLowerCase().includes(normalized));
 }
 
 /** Runs / health execution lists: `issues` means danger or warning on the row (not explorer test rollup). */

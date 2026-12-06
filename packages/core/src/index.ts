@@ -1,4 +1,3 @@
-// Analysis exports
 export * from './analysis/adapter/metrics';
 export * from './analysis/adapter/descriptors';
 export * from './analysis/manifest/graph';
@@ -33,6 +32,7 @@ export {
   entrypointRemoteHelpLines,
   normalizeEntrypointRemoteOptions,
   parseEntrypointRemoteArgv,
+  readFlagValue,
   resolveEntrypointDbtTarget,
   resolveEntrypointRemoteOptions,
 } from './config/entrypoint-options';
@@ -51,7 +51,6 @@ export type {
   DbtToolsRemoteSourceProvider,
 } from './config/dbt-tools-env';
 
-// I/O exports
 export * from './io/artifact-filenames';
 export * from './io/artifact-loader';
 export * from './io/artifact-discovery';
@@ -69,20 +68,16 @@ export * from './session-binding';
 // Long-lived artifact workspace (Node-safe)
 export * from './artifact-workspace/index';
 
-// Validation exports
 export * from './validation/input-validator';
 
-// Formatting exports
 export * from './formatting/output-formatter';
 export * from './formatting/field-filter';
 export * from './formatting/graph-export';
 
-// Error handling exports
 export * from './errors/artifact-bundle-resolution-error';
 export * from './errors/artifact-target-not-configured-error';
 export * from './errors/error-handler';
 
-// Introspection exports
 export * from './introspection/schema-generator';
 
 // Discovery (artifact-grounded ranking; browser-safe)
@@ -91,6 +86,5 @@ export * from './discovery';
 // Intent helpers (target resolution; Node-safe)
 export * from './intent';
 
-// Shared types and utilities
 export * from './types';
 export * from './version';

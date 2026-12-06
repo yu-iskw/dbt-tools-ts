@@ -39,10 +39,6 @@ function hasAttachedTestIssue(attachedTestStats: ResourceTestStats | undefined):
   return error + warn > 0;
 }
 
-// ---------------------------------------------------------------------------
-// Path helpers
-// ---------------------------------------------------------------------------
-
 /** Trace a rounded-rectangle path (no fill/stroke — caller decides). */
 function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -138,10 +134,6 @@ function fillCompilePhaseShade(
 
 type CanvasPalette = ReturnType<typeof getCanvasColors>;
 
-// ---------------------------------------------------------------------------
-// Row background
-// ---------------------------------------------------------------------------
-
 function drawRowBackground(
   ctx: CanvasRenderingContext2D,
   rowIndex: number,
@@ -158,10 +150,6 @@ function drawRowBackground(
   ctx.fillRect(0, rowY, width, bundleRowHeightPx);
   ctx.globalAlpha = 1;
 }
-
-// ---------------------------------------------------------------------------
-// Row labels
-// ---------------------------------------------------------------------------
 
 interface DrawRowLabelsParams {
   ctx: CanvasRenderingContext2D;
@@ -195,10 +183,6 @@ function drawRowLabels({
   ctx.fillText(item.name || item.unique_id, xOffset + 2, rowY + ROW_H / 2);
   ctx.restore();
 }
-
-// ---------------------------------------------------------------------------
-// Parent bar
-// ---------------------------------------------------------------------------
 
 interface DrawRowBarParams {
   ctx: CanvasRenderingContext2D;
@@ -282,10 +266,6 @@ function drawRowBar({
   }
 }
 
-// ---------------------------------------------------------------------------
-// Test chip
-// ---------------------------------------------------------------------------
-
 interface DrawTestChipParams {
   ctx: CanvasRenderingContext2D;
   test: GanttItem;
@@ -360,10 +340,6 @@ function drawTestChip({
     ctx.restore();
   }
 }
-
-// ---------------------------------------------------------------------------
-// drawGantt helpers (keeps main entry shallow for complexity limits)
-// ---------------------------------------------------------------------------
 
 function initGanttCanvas(
   canvas: HTMLCanvasElement,
@@ -545,10 +521,6 @@ function drawGanttVisibleRow(p: DrawGanttVisibleRowParams): void {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Main drawGantt entry point
-// ---------------------------------------------------------------------------
-
 export interface DrawGanttParams {
   scrollTop: number;
   rangeStart: number;
@@ -637,10 +609,6 @@ export function drawGantt(
     });
   }
 }
-
-// ---------------------------------------------------------------------------
-// Visibility helpers
-// ---------------------------------------------------------------------------
 
 /** Find the index of the first bundle whose row is within the viewport. */
 export function findFirstVisible(rowOffsets: number[], scrollTop: number): number {

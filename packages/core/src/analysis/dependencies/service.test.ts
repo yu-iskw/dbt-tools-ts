@@ -1,6 +1,4 @@
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import { parseManifest } from 'dbt-artifacts-parser/manifest';
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import { loadTestManifest } from 'dbt-artifacts-parser/test-utils';
 import { describe, it, expect, beforeEach } from 'vitest';
 
@@ -24,7 +22,6 @@ describe('DependencyService', () => {
       const graphologyGraph = graph.getGraph();
       let testNodeId: string | null = null;
 
-      // Find a node that has downstream dependents
       graphologyGraph.forEachNode((nodeId) => {
         const outbound = graphologyGraph.outboundNeighbors(nodeId);
         if (outbound.length > 0 && !testNodeId) {
@@ -46,7 +43,6 @@ describe('DependencyService', () => {
       const graphologyGraph = graph.getGraph();
       let testNodeId: string | null = null;
 
-      // Find a node that has upstream dependencies
       graphologyGraph.forEachNode((nodeId) => {
         const inbound = graphologyGraph.inboundNeighbors(nodeId);
         if (inbound.length > 0 && !testNodeId) {

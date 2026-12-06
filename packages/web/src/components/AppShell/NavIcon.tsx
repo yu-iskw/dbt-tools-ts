@@ -16,7 +16,6 @@ export function NavIcon({ id }: { id: NavIconId }): ReactElement {
     'aria-hidden': true as const,
   };
 
-  // Health — pulse / heartbeat signal
   if (id === 'health') {
     return (
       <svg {...svgProps}>
@@ -25,7 +24,6 @@ export function NavIcon({ id }: { id: NavIconId }): ReactElement {
     );
   }
 
-  // Runs — evidence rows
   if (id === 'runs') {
     return (
       <svg {...svgProps}>
@@ -38,7 +36,6 @@ export function NavIcon({ id }: { id: NavIconId }): ReactElement {
     );
   }
 
-  // Timeline
   if (id === 'timeline') {
     return (
       <svg {...svgProps}>
@@ -78,7 +75,6 @@ export function NavIcon({ id }: { id: NavIconId }): ReactElement {
     );
   }
 
-  // Fallback — generic bars
   return (
     <svg {...svgProps}>
       <path d="M4 7h16" />

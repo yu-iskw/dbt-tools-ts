@@ -2,12 +2,6 @@
  * Explain intent — summary metadata for a manifest resource.
  */
 import {
-  ManifestGraph,
-  loadManifest,
-  validateSafePath,
-  validateNoControlChars,
-  FieldFilter,
-  formatOutput,
   shouldOutputJSON,
   resolveIntentTarget,
   buildExplainWebUrl,
@@ -17,9 +11,10 @@ import {
 } from '@dbt-tools/core';
 
 import {
-  resolveCliArtifactPaths,
+  loadIntentManifestGraph,
   type ArtifactRootCliOptions,
 } from '../../internal/cli-artifact-resolve';
+import { printJsonOutput } from '../../internal/cli-json-output';
 
 export type ExplainCliOptions = ArtifactRootCliOptions & {
   fields?: string;
@@ -135,15 +130,7 @@ export async function explainAction(
   handleError: (error: unknown, preferStructuredErrors: boolean) => void,
 ): Promise<void> {
   try {
-    validateNoControlChars(resourceInput);
-    const paths = await resolveCliArtifactPaths(
-      { dbtTarget: options.dbtTarget },
-      { manifest: true, runResults: false },
-    );
-    validateSafePath(paths.manifest);
-
-    const manifest = loadManifest(paths.manifest);
-    const graph = new ManifestGraph(manifest);
+    const graph = await loadIntentManifestGraph(resourceInput, options);
     const steps: ExplainProvenanceStep[] = [];
 
     const resolved = resolveIntentTarget(graph, resourceInput);
@@ -172,14 +159,7 @@ export async function explainAction(
 
     const useJson = shouldOutputJSON(options.json, options.noJson);
     if (useJson) {
-      let out: unknown = output;
-      if (options.fields) {
-        out = FieldFilter.filterFields(
-          output as unknown as Record<string, unknown>,
-          options.fields,
-        );
-      }
-      console.log(formatOutput(out, true));
+      printJsonOutput(output, options.fields);
     } else {
       console.log(formatExplainHumanText(output));
     }

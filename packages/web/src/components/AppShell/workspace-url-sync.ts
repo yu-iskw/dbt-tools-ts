@@ -45,6 +45,21 @@ export interface UrlDerivedNavigationState {
   investigationSelection: InvestigationSelectionState;
 }
 
+function lineageDepthAndLensDefaults(search: string, preferences?: WorkspacePreferences) {
+  return {
+    upstreamDepth:
+      parseLineageUpstreamDepth(search) ?? preferences?.inventoryDefaults.lineageUpstreamDepth ?? 2,
+    downstreamDepth:
+      parseLineageDownstreamDepth(search) ??
+      preferences?.inventoryDefaults.lineageDownstreamDepth ??
+      2,
+    allDepsMode:
+      parseLineageAllDepsMode(search) ?? preferences?.inventoryDefaults.allDepsMode ?? false,
+    lensMode:
+      parseLineageLensMode(search) ?? preferences?.inventoryDefaults.lineageLensMode ?? 'type',
+  };
+}
+
 const defaultAssetViewState = (
   search: string,
   preferences?: WorkspacePreferences,
@@ -57,16 +72,7 @@ const defaultAssetViewState = (
   materializationKinds: new Set(),
   resourceQuery: '',
   selectedResourceId: parseSelectedResourceId(search),
-  upstreamDepth:
-    parseLineageUpstreamDepth(search) ?? preferences?.inventoryDefaults.lineageUpstreamDepth ?? 2,
-  downstreamDepth:
-    parseLineageDownstreamDepth(search) ??
-    preferences?.inventoryDefaults.lineageDownstreamDepth ??
-    2,
-  allDepsMode:
-    parseLineageAllDepsMode(search) ?? preferences?.inventoryDefaults.allDepsMode ?? false,
-  lensMode:
-    parseLineageLensMode(search) ?? preferences?.inventoryDefaults.lineageLensMode ?? 'type',
+  ...lineageDepthAndLensDefaults(search, preferences),
   activeLegendKeys: new Set(),
 });
 
@@ -163,18 +169,7 @@ export function createInitialNavigationState(
     timelineFilters: defaultTimelineFilters(search, preferences),
     lineageViewState: {
       ...buildInitialLineageViewState(search),
-      upstreamDepth:
-        parseLineageUpstreamDepth(search) ??
-        preferences?.inventoryDefaults.lineageUpstreamDepth ??
-        2,
-      downstreamDepth:
-        parseLineageDownstreamDepth(search) ??
-        preferences?.inventoryDefaults.lineageDownstreamDepth ??
-        2,
-      allDepsMode:
-        parseLineageAllDepsMode(search) ?? preferences?.inventoryDefaults.allDepsMode ?? false,
-      lensMode:
-        parseLineageLensMode(search) ?? preferences?.inventoryDefaults.lineageLensMode ?? 'type',
+      ...lineageDepthAndLensDefaults(search, preferences),
       groupBy:
         parseLineageGroupBy(search) ?? preferences?.inventoryDefaults.lineageGroupBy ?? 'none',
     },

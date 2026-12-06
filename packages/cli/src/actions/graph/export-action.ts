@@ -6,8 +6,6 @@ import {
   loadManifest,
   validateSafePath,
   writeValidatedUtf8Sync,
-  FieldFilter,
-  formatOutput,
   shouldOutputJSON,
   validateResourceId,
   validateDepth,
@@ -19,6 +17,7 @@ import {
   resolveCliArtifactPaths,
   type ArtifactRootCliOptions,
 } from '../../internal/cli-artifact-resolve';
+import { printJsonOutput } from '../../internal/cli-json-output';
 
 export type ExportCliOptions = ArtifactRootCliOptions & {
   format?: string;
@@ -116,11 +115,7 @@ export async function exportAction(
         provenance: { steps: [{ op: 'graph.export', status: 'ok' }] },
         primitive_commands,
       };
-      let out: unknown = meta;
-      if (options.fields) {
-        out = FieldFilter.filterFields(meta as unknown as Record<string, unknown>, options.fields);
-      }
-      console.log(formatOutput(out, true));
+      printJsonOutput(meta, options.fields);
       return;
     }
 

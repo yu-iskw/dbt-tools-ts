@@ -1,6 +1,3 @@
-/**
- * Resource types in dbt manifests
- */
 export type DbtResourceType =
   | 'analysis'
   | 'exposure'
@@ -16,9 +13,6 @@ export type DbtResourceType =
   | 'test'
   | 'unit_test';
 
-/**
- * Node attributes stored in the graph
- */
 export interface GraphNodeAttributes {
   unique_id: string;
   resource_type: DbtResourceType;
@@ -32,9 +26,6 @@ export interface GraphNodeAttributes {
   [key: string]: unknown;
 }
 
-/**
- * Edge attributes stored in the graph
- */
 export interface GraphEdgeAttributes {
   dependency_type: 'field' | 'internal' | 'macro' | 'node' | 'source';
   [key: string]: unknown;
