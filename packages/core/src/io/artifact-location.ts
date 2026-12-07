@@ -73,7 +73,7 @@ export function parseArtifactSourceLocation(
   }
 
   if (sourceKind === 's3') {
-    const parsed = parseS3Location(trimmed);
+    const parsed = parseBucketLocation(trimmed, 's3://');
     assertNonEmptyBucket(parsed.bucket);
     return {
       kind: 'remote',
@@ -83,7 +83,7 @@ export function parseArtifactSourceLocation(
     };
   }
 
-  const parsed = parseGcsLocation(trimmed);
+  const parsed = parseBucketLocation(trimmed, 'gs://');
   assertNonEmptyBucket(parsed.bucket);
   return {
     kind: 'remote',
@@ -93,42 +93,16 @@ export function parseArtifactSourceLocation(
   };
 }
 
-function parseS3Location(raw: string): { bucket: string; prefix: string } {
-  if (raw.toLowerCase().startsWith('s3://')) {
-    const without = raw.slice('s3://'.length);
-    const slash = without.indexOf('/');
-    if (slash === -1) {
-      return { bucket: without, prefix: '' };
-    }
-    return {
-      bucket: without.slice(0, slash),
-      prefix: without.slice(slash + 1),
-    };
-  }
-  const slash = raw.indexOf('/');
+function parseBucketLocation(
+  raw: string,
+  scheme: 'gs://' | 's3://',
+): { bucket: string; prefix: string } {
+  const withoutScheme = raw.toLowerCase().startsWith(scheme) ? raw.slice(scheme.length) : raw;
+  const slash = withoutScheme.indexOf('/');
   if (slash === -1) {
-    return { bucket: raw, prefix: '' };
+    return { bucket: withoutScheme, prefix: '' };
   }
-  return { bucket: raw.slice(0, slash), prefix: raw.slice(slash + 1) };
-}
-
-function parseGcsLocation(raw: string): { bucket: string; prefix: string } {
-  if (raw.toLowerCase().startsWith('gs://')) {
-    const without = raw.slice('gs://'.length);
-    const slash = without.indexOf('/');
-    if (slash === -1) {
-      return { bucket: without, prefix: '' };
-    }
-    return {
-      bucket: without.slice(0, slash),
-      prefix: without.slice(slash + 1),
-    };
-  }
-  const slash = raw.indexOf('/');
-  if (slash === -1) {
-    return { bucket: raw, prefix: '' };
-  }
-  return { bucket: raw.slice(0, slash), prefix: raw.slice(slash + 1) };
+  return { bucket: withoutScheme.slice(0, slash), prefix: withoutScheme.slice(slash + 1) };
 }
 
 const DEFAULT_REMOTE_POLL_MS = 30_000;

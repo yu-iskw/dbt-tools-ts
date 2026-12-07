@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { writeStoredString } from '@web/lib/safe-storage';
+
 import {
   LABEL_COLUMN_MAX_PX,
   LABEL_COLUMN_MIN_PX,
@@ -35,11 +37,7 @@ export function useGanttLabelColumnWidth(containerWidth: number): {
   }, [containerWidth]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(TIMELINE_LABEL_WIDTH_STORAGE_KEY, String(labelColumnPx));
-    } catch {
-      // ignore localStorage failures
-    }
+    writeStoredString(TIMELINE_LABEL_WIDTH_STORAGE_KEY, String(labelColumnPx));
   }, [labelColumnPx]);
 
   const maxLabelW = useMemo(() => {

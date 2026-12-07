@@ -12,7 +12,12 @@ import reactPlugin from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 
+import commentRules from './eslint-rules/comment-rules.mjs';
+
 const repoRoot = import.meta.dirname;
+
+const STORAGE_ACCESS_MESSAGE =
+  'Use readStoredString/writeStoredString from @web/lib/safe-storage instead of touching browser storage directly.';
 
 /** @type {import("@typescript-eslint/parser").ParserOptions} */
 const tsParserOptions = {
@@ -187,6 +192,9 @@ export default [
     rules: {
       'eslint-comments/no-unused-disable': 'error',
       'eslint-comments/disable-enable-pair': 'error',
+      'eslint-comments/require-description': ['error', { ignore: ['eslint-enable'] }],
+      'eslint-comments/no-unlimited-disable': 'error',
+      'eslint-comments/no-duplicate-disable': 'error',
     },
   },
   {
@@ -501,6 +509,60 @@ export default [
             },
           ],
         },
+      ],
+    },
+  },
+  /**
+   * Comment hygiene (AI-slop guards). Fix by deleting the comment or encoding its constraint in
+   * code; do not suppress. Rules live in eslint-rules/comment-rules.mjs.
+   */
+  {
+    files: ['packages/**/*.ts', 'packages/**/*.tsx'],
+    ignores: ['**/dist/**', '**/dist-serve/**', '**/node_modules/**'],
+    plugins: { 'dbt-tools-comments': commentRules },
+    rules: {
+      'dbt-tools-comments/no-banner-comments': 'error',
+      'dbt-tools-comments/no-step-label-comments': 'error',
+      'dbt-tools-comments/no-restating-jsdoc': 'error',
+      'no-warning-comments': [
+        'error',
+        { terms: ['todo', 'fixme', 'hack', 'xxx'], location: 'start' },
+      ],
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-expect-error': true,
+          'ts-ignore': true,
+          'ts-nocheck': true,
+          'ts-check': false,
+        },
+      ],
+    },
+  },
+  /**
+   * Browser storage has one owner: packages/web/src/lib/safe-storage.ts (guards against
+   * unavailable storage). Do not copy-paste try/catch around window.localStorage.
+   */
+  {
+    files: ['packages/web/src/**/*.ts', 'packages/web/src/**/*.tsx'],
+    ignores: ['packages/web/src/lib/safe-storage.ts', '**/*.test.ts', '**/*.test.tsx'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['localStorage', 'sessionStorage'].map((name) => ({
+          name,
+          message: STORAGE_ACCESS_MESSAGE,
+        })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis', 'self'].flatMap((object) =>
+          ['localStorage', 'sessionStorage'].map((property) => ({
+            object,
+            property,
+            message: STORAGE_ACCESS_MESSAGE,
+          })),
+        ),
       ],
     },
   },

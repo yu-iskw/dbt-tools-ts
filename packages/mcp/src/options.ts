@@ -6,6 +6,7 @@ import {
   optionalCacheTtlMsFromEnv,
   optionalMaxCachedTargetsFromEnv,
   parseEntrypointRemoteArgv,
+  readFlagValue,
   resolveEntrypointDbtTarget,
   type EntrypointRemoteOptions,
 } from '@dbt-tools/core';
@@ -31,14 +32,6 @@ export class McpHelpRequested extends Error {
 }
 
 type Env = Record<string, string | undefined>;
-
-function readFlagValue(args: string[], index: number, flag: string): string {
-  const value = argvElementAt(args, index + 1);
-  if (value == null || value.startsWith('--')) {
-    throw new Error(`${flag} requires a value.`);
-  }
-  return value;
-}
 
 function parseNonNegativeInteger(raw: string, flag: string): number {
   const parsed = Number(raw);

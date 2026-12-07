@@ -22,7 +22,6 @@ export const snowflakeAdapterResponseParser: AdapterResponseParser = {
       return { rawKeys: [] };
     }
 
-    // Snowflake-specific DML stats
     const rowsInserted = readFiniteNumber(input, 'rows_inserted');
     const rowsDeleted = readFiniteNumber(input, 'rows_deleted');
     const rowsUpdated = readFiniteNumber(input, 'rows_updated');

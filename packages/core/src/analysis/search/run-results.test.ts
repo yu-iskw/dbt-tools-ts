@@ -1,8 +1,5 @@
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import { parseManifest } from 'dbt-artifacts-parser/manifest';
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import { parseRunResults } from 'dbt-artifacts-parser/run_results';
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import { loadTestManifest, loadTestRunResults } from 'dbt-artifacts-parser/test-utils';
 import { describe, it, expect } from 'vitest';
 

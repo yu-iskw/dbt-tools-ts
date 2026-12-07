@@ -1,5 +1,11 @@
 import {
+  ManifestGraph,
+  existsValidated,
   getDbtToolsDbtTargetFromEnv,
+  loadManifest,
+  loadRunResults,
+  validateNoControlChars,
+  validateSafePath,
   type DbtArtifactBundleRequirements,
   resolveDbtToolsArtifactBundlePaths,
   type ArtifactPaths,
@@ -39,4 +45,47 @@ export async function resolveCliArtifactPaths(
     dbtTargetRaw: raw,
     requirements,
   });
+}
+
+/** Manifest graph for intent commands that take a resource argument (explain, impact, diagnose). */
+export async function loadIntentManifestGraph(
+  resourceInput: string,
+  roots: ArtifactRootCliOptions,
+): Promise<ManifestGraph> {
+  validateNoControlChars(resourceInput);
+  const paths = await resolveCliArtifactPaths(roots, { manifest: true, runResults: false });
+  validateSafePath(paths.manifest);
+  return new ManifestGraph(loadManifest(paths.manifest));
+}
+
+/** run_results plus the manifest graph when a manifest sits beside it (reporting commands). */
+export async function loadRunArtifactsWithOptionalGraph(roots: ArtifactRootCliOptions): Promise<{
+  runResultsPath: string;
+  runResults: ReturnType<typeof loadRunResults>;
+  graph: ManifestGraph | undefined;
+  adapterType: string | null | undefined;
+}> {
+  const paths = await resolveCliArtifactPaths(roots, { manifest: false, runResults: true });
+  validateSafePath(paths.runResults);
+  const hasManifest = existsValidated(paths.manifest);
+  if (hasManifest) {
+    validateSafePath(paths.manifest);
+  }
+
+  const runResults = loadRunResults(paths.runResults);
+  if (!hasManifest) {
+    return {
+      runResultsPath: paths.runResults,
+      runResults,
+      graph: undefined,
+      adapterType: undefined,
+    };
+  }
+  const manifest = loadManifest(paths.manifest);
+  return {
+    runResultsPath: paths.runResults,
+    runResults,
+    graph: new ManifestGraph(manifest),
+    adapterType: manifest.metadata?.adapter_type ?? null,
+  };
 }

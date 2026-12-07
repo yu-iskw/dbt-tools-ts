@@ -5,7 +5,7 @@ import {
   isRunsAdapterSortBy,
 } from './runs-adapter-columns';
 import { defaultRunsSortDirection } from './runs-sort';
-import { matchesExecutionRowDashboardStatus } from './utils';
+import { executionRowSearchFields, matchesExecutionRowDashboardStatus } from './utils';
 
 import type { DashboardStatusFilter, RunsKind, RunsSortDirection, RunsViewState } from './types';
 import type { ExecutionRow, MaterializationKind } from '@web/types';
@@ -100,28 +100,7 @@ function buildSearchText(row: ExecutionRow): string {
         ]
       : []),
   ];
-  const sem = row.semantics;
-  const semBits = sem
-    ? [
-        sem.materialization,
-        sem.rawMaterialization ?? '',
-        sem.incrementalStrategy ?? '',
-        sem.relationName ?? '',
-      ]
-    : [];
-  return [
-    row.name,
-    row.resourceType,
-    row.packageName,
-    row.path ?? '',
-    row.uniqueId,
-    row.status,
-    row.threadId ?? '',
-    ...semBits,
-    ...adapterBits,
-  ]
-    .join(' ')
-    .toLowerCase();
+  return [...executionRowSearchFields(row), ...adapterBits].join(' ').toLowerCase();
 }
 
 function normalizeQuery(query: string): string {

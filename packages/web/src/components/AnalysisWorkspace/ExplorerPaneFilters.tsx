@@ -1,4 +1,5 @@
 import { PILL_ACTIVE, PILL_BASE } from '@web/lib/analysis-workspace/constants';
+import { readStoredString } from '@web/lib/safe-storage';
 
 import {
   EXPLORER_UI_COPY,
@@ -15,13 +16,7 @@ import type { ReactElement } from 'react';
 export const EXPLORER_FILTERS_STORAGE_KEY = 'dbt-tools.explorerFiltersExpanded';
 
 export function getInitialFiltersExpanded(): boolean {
-  try {
-    const stored = window.localStorage.getItem(EXPLORER_FILTERS_STORAGE_KEY);
-    if (stored !== null) return stored === 'true';
-  } catch {
-    // ignore localStorage failures
-  }
-  return false;
+  return readStoredString(EXPLORER_FILTERS_STORAGE_KEY) === 'true';
 }
 
 export function ExplorerPaneFilters({

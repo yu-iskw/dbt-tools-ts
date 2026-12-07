@@ -50,9 +50,6 @@ export interface CriticalPath {
   total_time: number;
 }
 
-/**
- * Execution summary statistics
- */
 export interface ExecutionSummary {
   total_execution_time: number;
   total_nodes: number;
@@ -147,15 +144,12 @@ export class ExecutionAnalyzer {
     let totalExecutionTime = 0;
 
     for (const execution of nodeExecutions) {
-      // Count by status
       const status = execution.status || 'unknown';
       incrementMapCount(nodesByStatus, status);
 
-      // Sum execution time
       totalExecutionTime += execution.execution_time || 0;
     }
 
-    // Calculate critical path
     const criticalPath = this.calculateCriticalPath(nodeExecutions);
 
     return {
@@ -178,13 +172,11 @@ export class ExecutionAnalyzer {
    * Calculate the critical path (longest path through the dependency graph)
    */
   calculateCriticalPath(nodeExecutions: NodeExecution[]): CriticalPath | undefined {
-    // Create a map of node executions by unique_id
     const executionMap = new Map<string, NodeExecution>();
     for (const exec of nodeExecutions) {
       executionMap.set(exec.unique_id, exec);
     }
 
-    // Find all leaf nodes (nodes with no downstream dependents)
     const leafNodes: string[] = [];
     const graph = this.graph.getGraph();
 
@@ -199,7 +191,6 @@ export class ExecutionAnalyzer {
       return undefined;
     }
 
-    // For each leaf node, find the longest path from root
     let maxPath: string[] = [];
     let maxTime = 0;
 
@@ -242,12 +233,10 @@ export class ExecutionAnalyzer {
       visited.add(currentNode);
       const newPath = [...currentPath, currentNode];
 
-      // Update longest path if this is longer
       if (newPath.length > longestPath.length) {
         longestPath = newPath;
       }
 
-      // Traverse upstream (inbound neighbors)
       const inboundNeighbors = graph.inboundNeighbors(currentNode);
       for (const neighbor of inboundNeighbors) {
         if (executionMap.has(neighbor)) {

@@ -1,0 +1,19 @@
+{
+  "path": ["packages"],
+  "format": ["typescript", "tsx"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/dist-serve/**",
+    "**/*.generated.ts",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/e2e/**"
+  ],
+  "minLines": 8,
+  "minTokens": 70,
+  "threshold": 0,
+  "reporters": ["console"],
+  "silent": true,
+  "gitignore": true
+}

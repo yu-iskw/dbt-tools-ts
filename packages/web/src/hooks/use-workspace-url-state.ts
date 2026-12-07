@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import { runsStateAfterNavigate } from '@web/lib/analysis-workspace/runs-reveal';
+import { writeStoredString } from '@web/lib/safe-storage';
 
 import {
   getInitialSidebarCollapsed,
@@ -108,11 +109,7 @@ export function useWorkspaceUrlState(
   const setSidebarCollapsed: (fn: (c: boolean) => boolean) => void = useCallback((fn) => {
     setSidebarCollapsedRaw((current) => {
       const next = fn(current);
-      try {
-        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
-      } catch {
-        // ignore
-      }
+      writeStoredString(SIDEBAR_STORAGE_KEY, String(next));
       return next;
     });
   }, []);
@@ -233,11 +230,7 @@ export function useWorkspaceUrlState(
       groupBy: preferences.inventoryDefaults.lineageGroupBy,
     }));
     setSidebarCollapsedRaw(preferences.sidebarCollapsedDefault);
-    try {
-      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(preferences.sidebarCollapsedDefault));
-    } catch {
-      // ignore
-    }
+    writeStoredString(SIDEBAR_STORAGE_KEY, String(preferences.sidebarCollapsedDefault));
   }, [preferences]);
 
   useEffect(() => {

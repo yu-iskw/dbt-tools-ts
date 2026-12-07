@@ -78,9 +78,6 @@ function addFieldLevelLineage(
   }
 }
 
-/**
- * Deps action handler
- */
 export async function depsAction(
   resourceId: string,
   options: DepsOptions,

@@ -1,9 +1,6 @@
 import { CopyButton } from '../../ui/CopyButton';
 
 import type { ReactElement } from 'react';
-// ---------------------------------------------------------------------------
-// SQL syntax highlighting — zero-dependency tokenizer
-// ---------------------------------------------------------------------------
 const SQL_KEYWORDS = new Set(
   'SELECT FROM WHERE WITH AS JOIN ON GROUP BY ORDER LIMIT HAVING UNION CASE WHEN THEN ELSE END LEFT RIGHT INNER OUTER CROSS DISTINCT NULL AND OR NOT IN IS BETWEEN LIKE EXISTS INSERT INTO UPDATE SET DELETE CREATE TABLE VIEW REPLACE IF ASC DESC USING AT ZONE INTERVAL QUALIFY WINDOW ROWS RANGE UNBOUNDED PRECEDING FOLLOWING CURRENT ROW PARTITION OVER'.split(
     ' ',

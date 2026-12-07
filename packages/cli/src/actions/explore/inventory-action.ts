@@ -50,7 +50,6 @@ export type InventoryResult = {
 };
 
 function matchesFilters(attrs: GraphNodeAttributes, options: InventoryOptions): boolean {
-  // Exclude internal field graph nodes
   if (attrs.resource_type === 'field') return false;
 
   if (options.type) {
@@ -116,9 +115,6 @@ export function formatInventory(result: InventoryResult): string {
   return lines.join('\n');
 }
 
-/**
- * Inventory action handler
- */
 export async function inventoryAction(
   options: InventoryOptions,
   handleError: (error: unknown, preferStructuredErrors: boolean) => void,
@@ -150,7 +146,6 @@ export async function inventoryAction(
       });
     });
 
-    // Stable sort: resource_type asc, then name asc
     entries.sort((a, b) => {
       const rtCmp = a.resource_type.localeCompare(b.resource_type);
       if (rtCmp !== 0) return rtCmp;

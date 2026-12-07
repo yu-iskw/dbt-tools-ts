@@ -2,13 +2,10 @@
  * Run-report CLI action handler and helpers.
  */
 import {
-  ManifestGraph,
+  type ManifestGraph,
   ExecutionAnalyzer,
   buildNodeExecutionsFromRunResults,
-  existsValidated,
-  loadManifest,
-  loadRunResults,
-  validateSafePath,
+  type loadRunResults,
   FieldFilter,
   detectBottlenecks,
   buildAdapterTotals,
@@ -28,7 +25,7 @@ import {
 } from '@dbt-tools/core';
 
 import {
-  resolveCliArtifactPaths,
+  loadRunArtifactsWithOptionalGraph,
   type ArtifactRootCliOptions,
 } from '../../internal/cli-artifact-resolve';
 import {
@@ -205,38 +202,15 @@ function buildAdapterSections(
   };
 }
 
-/**
- * Run report action handler
- */
 export async function runReportAction(
   options: RunReportOptions,
   handleError: (error: unknown, preferStructuredErrors: boolean) => void,
 ): Promise<void> {
   try {
-    const paths = await resolveCliArtifactPaths(
-      {
-        dbtTarget: options.dbtTarget,
-      },
-      { manifest: false, runResults: true },
-    );
-
-    validateSafePath(paths.runResults);
-    const hasManifest = existsValidated(paths.manifest);
-    if (hasManifest) {
-      validateSafePath(paths.manifest);
-    }
-
-    const runResults = loadRunResults(paths.runResults);
-
-    let graph: ManifestGraph | undefined;
-    let adapterType: string | null | undefined;
+    const { runResults, graph, adapterType } = await loadRunArtifactsWithOptionalGraph(options);
     let summary: ExecutionSummary;
-    if (hasManifest) {
-      const manifest = loadManifest(paths.manifest);
-      graph = new ManifestGraph(manifest);
-      adapterType = manifest.metadata?.adapter_type ?? null;
-      const analyzer = new ExecutionAnalyzer(runResults, graph, adapterType);
-      summary = analyzer.getSummary();
+    if (graph) {
+      summary = new ExecutionAnalyzer(runResults, graph, adapterType).getSummary();
     } else {
       summary = {
         ...createMinimalSummary(runResults),

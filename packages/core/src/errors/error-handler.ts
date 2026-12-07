@@ -27,7 +27,6 @@ export class ErrorHandler {
       message: error.message,
     };
 
-    // Add details for validation errors
     if (error.name === 'ValidationError' && 'field' in error) {
       structured.details = { field: (error as { field?: string }).field };
     }

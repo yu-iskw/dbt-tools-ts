@@ -161,20 +161,16 @@ program
           { manifest: true, runResults: false },
         );
 
-        // Validate path
         validateSafePath(paths.manifest);
 
-        // Load manifest
         const manifest = loadManifest(paths.manifest);
         const graph = new ManifestGraph(manifest);
         let summary = graph.getSummary();
 
-        // Apply field filtering if requested
         if (options.fields) {
           summary = FieldFilter.filterFields(summary, options.fields) as typeof summary;
         }
 
-        // Format output
         const useJson = shouldOutputJSON(options.json, options.noJson);
 
         if (useJson) {
@@ -230,7 +226,6 @@ program
       },
     ) => {
       try {
-        // Resolve artifact paths
         const paths = await resolveCliArtifactPaths(
           {
             dbtTarget: options.dbtTarget,
@@ -238,7 +233,6 @@ program
           { manifest: true, runResults: false },
         );
 
-        // Validate path
         validateSafePath(paths.manifest);
         if (options.output) {
           validateSafePath(options.output);
@@ -253,18 +247,15 @@ program
           validateDepth(options.focusDepth);
         }
 
-        // Load manifest
         const manifest = loadManifest(paths.manifest);
         const graph = new ManifestGraph(manifest);
 
-        // Enhance with field-level lineage if requested
         if (options.fieldLevel && paths.catalog) {
           tryApplyFieldLevelLineageToGraph(graph, manifest, paths.catalog);
         }
 
         let targetGraph = graph.getGraph();
 
-        // Apply subgraph focus if requested
         if (options.focus) {
           validateResourceId(options.focus);
           const allowedTypes = options.resourceTypes
@@ -576,54 +567,47 @@ program
     },
   );
 
-/**
- * Explain intent: resolved resource summary (compiles to discover + manifest fields)
- */
-program
-  .command('explain')
-  .description('Summarize a resource (intent; resolves short names via discover)')
-  .argument(ARG_RESOURCE, DESC_ARG_RESOURCE_OR_DISCOVER)
-  .option(OPT_FIELDS, DESC_FIELDS)
-  .option(OPT_DBT_TARGET, DESC_DBT_TARGET)
-  .option(OPT_JSON, DESC_JSON)
-  .option(OPT_NO_JSON, DESC_NO_JSON)
-  .option(OPT_TRACE, DESC_TRACE)
-  .action(
-    async (
-      resource: string,
-      options: ArtifactRootFlags & {
-        fields?: string;
-        json?: boolean;
-        noJson?: boolean;
-        trace?: boolean;
-      },
-    ) => {
-      await explainAction(resource, options, handleCliError);
-    },
-  );
+type ResourceIntentFlags = ArtifactRootFlags & {
+  fields?: string;
+  json?: boolean;
+  noJson?: boolean;
+  trace?: boolean;
+};
 
-program
-  .command('impact')
-  .description('Upstream/downstream counts and notable dependents for a resource')
-  .argument(ARG_RESOURCE, DESC_ARG_RESOURCE_OR_DISCOVER)
-  .option(OPT_FIELDS, DESC_FIELDS)
-  .option(OPT_DBT_TARGET, DESC_DBT_TARGET)
-  .option(OPT_JSON, DESC_JSON)
-  .option(OPT_NO_JSON, DESC_NO_JSON)
-  .option(OPT_TRACE, DESC_TRACE)
-  .action(
-    async (
-      resource: string,
-      options: ArtifactRootFlags & {
-        fields?: string;
-        json?: boolean;
-        noJson?: boolean;
-        trace?: boolean;
-      },
-    ) => {
-      await impactAction(resource, options, handleCliError);
-    },
-  );
+function registerResourceIntentCommand(
+  name: string,
+  description: string,
+  run: (
+    resource: string,
+    options: ResourceIntentFlags,
+    handleError: typeof handleCliError,
+  ) => Promise<void>,
+): void {
+  program
+    .command(name)
+    .description(description)
+    .argument(ARG_RESOURCE, DESC_ARG_RESOURCE_OR_DISCOVER)
+    .option(OPT_FIELDS, DESC_FIELDS)
+    .option(OPT_DBT_TARGET, DESC_DBT_TARGET)
+    .option(OPT_JSON, DESC_JSON)
+    .option(OPT_NO_JSON, DESC_NO_JSON)
+    .option(OPT_TRACE, DESC_TRACE)
+    .action(async (resource: string, options: ResourceIntentFlags) => {
+      await run(resource, options, handleCliError);
+    });
+}
+
+registerResourceIntentCommand(
+  'explain',
+  'Summarize a resource (intent; resolves short names via discover)',
+  explainAction,
+);
+
+registerResourceIntentCommand(
+  'impact',
+  'Upstream/downstream counts and notable dependents for a resource',
+  impactAction,
+);
 
 const diagnoseCmd = program
   .command('diagnose')

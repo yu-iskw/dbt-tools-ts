@@ -1,5 +1,7 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 
+import { readStoredString, writeStoredString } from '@web/lib/safe-storage';
+
 import type {
   AssetExplorerMode,
   LensMode,
@@ -136,19 +138,11 @@ export type UseWorkspacePreferencesResult = {
 
 export function useWorkspacePreferences(): UseWorkspacePreferencesResult {
   const [preferences, setPreferences] = useState<WorkspacePreferences>(() => {
-    try {
-      return parseStoredPreferences(window.localStorage.getItem(WORKSPACE_PREFERENCES_KEY));
-    } catch {
-      return DEFAULT_PREFERENCES;
-    }
+    return parseStoredPreferences(readStoredString(WORKSPACE_PREFERENCES_KEY));
   });
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(WORKSPACE_PREFERENCES_KEY, JSON.stringify(preferences));
-    } catch {
-      // ignore
-    }
+    writeStoredString(WORKSPACE_PREFERENCES_KEY, JSON.stringify(preferences));
   }, [preferences]);
 
   return { preferences, setPreferences };

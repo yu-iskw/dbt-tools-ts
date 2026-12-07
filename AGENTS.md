@@ -65,7 +65,7 @@ Unless the user explicitly narrows scope, run the relevant gates from the reposi
 Root [`eslint.config.mjs`](eslint.config.mjs) layers `eslint-plugin-security` (code patterns) on top of Trunk security scanners (Trivy/OSV). See [`pnpm lint:security`](package.json) for dependency/CVE scope. Dynamic filesystem paths must go through [`packages/core/src/io/safe-fs.ts`](packages/core/src/io/safe-fs.ts) (`resolveSafePath` first); packaged fixture reads use [`packages/test-fixtures/dbt-artifacts-parser/test-utils.ts`](packages/test-fixtures/dbt-artifacts-parser/test-utils.ts). `pnpm lint:trunk-all` expects zero `eslint/security/*` findings—use `Map` / [`typed-map.ts`](packages/core/src/util/typed-map.ts) helpers instead of dynamic object indexing elsewhere.
 
 1. `pnpm test` for Vitest.
-2. `pnpm lint:report` and `pnpm knip`.
+2. `pnpm lint:report`, `pnpm knip`, and `pnpm lint:duplicates`.
 3. `pnpm coverage:report`.
 4. Full `pnpm lint` or scoped Trunk when touching Markdown, YAML, `.trunk/`, GitHub workflow files, or substantive CSS.
 5. `pnpm build` when the change spans package exports, shared TypeScript, worker protocol, package manifests, or publish-shaped behavior.
@@ -73,6 +73,20 @@ Root [`eslint.config.mjs`](eslint.config.mjs) layers `eslint-plugin-security` (c
 7. `pnpm verify:plugins` when changing `plugins/**`, `.agents/plugins/**`, `.cursor-plugin/**`, or `.claude/skills/dbt-tools-cli-plugin-skill/**`.
 
 For documentation-only and agent-resource edits, the default repo policy still expects `pnpm lint:report`, `pnpm knip`, and `pnpm coverage:report`; a user may explicitly narrow verification for migration or review work. Cursor mirror: [`.cursor/rules/coverage-and-lint-reports.mdc`](.cursor/rules/coverage-and-lint-reports.mdc).
+
+## Enforced rules
+
+Each recurring mistake class is stopped by a check, not by this prose. When you are corrected for a repeat, fix it and add the enforcing check here.
+
+| Rule                                                                                                                                     | Enforced by                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| No copy-pasted blocks of 8+ lines / 70+ tokens in production code; extract the shared helper                                             | `pnpm lint:duplicates` ([`.jscpd.json`](.jscpd.json), part of `pnpm lint`)                                          |
+| Browser storage goes through [`packages/web/src/lib/safe-storage.ts`](packages/web/src/lib/safe-storage.ts), never `window.localStorage` | ESLint `no-restricted-globals` / `no-restricted-properties` (web `src`)                                             |
+| No banner / section-divider comments                                                                                                     | ESLint `dbt-tools-comments/no-banner-comments` ([`eslint-rules/comment-rules.mjs`](eslint-rules/comment-rules.mjs)) |
+| No comments that narrate the next line (`// Load manifest`)                                                                              | ESLint `dbt-tools-comments/no-step-label-comments`                                                                  |
+| No JSDoc that only restates the declaration name                                                                                         | ESLint `dbt-tools-comments/no-restating-jsdoc`                                                                      |
+| No `TODO` / `FIXME` / `HACK` / `XXX` comments; no `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`                                        | ESLint `no-warning-comments`, `@typescript-eslint/ban-ts-comment`                                                   |
+| Every `eslint-disable` names one rule, has a `-- reason`, and still suppresses something                                                 | ESLint `eslint-comments/require-description`, `no-unlimited-disable`, `no-unused-disable`                           |
 
 ## Commands
 
@@ -83,6 +97,7 @@ pnpm test
 pnpm lint:report
 pnpm coverage:report
 pnpm knip
+pnpm lint:duplicates
 pnpm verify:plugins
 pnpm dev:web
 pnpm test:e2e
