@@ -100,7 +100,6 @@ export function hitTestBundle(
   const chartW = canvas.getBoundingClientRect().width - effectiveLabelW - X_PAD;
   const bundleRowY = AXIS_TOP + (rowOffsets.at(bundleIdx) ?? 0) - scrollTop;
 
-  // Label column: select parent
   if (mouseX < effectiveLabelW) {
     return hitResult(bundle.item, mouseX, mouseY);
   }
@@ -109,7 +108,6 @@ export function hitTestBundle(
   // visible window do not make items hittable in the label column or beyond.
   const chartLeft = effectiveLabelW;
 
-  // Check parent bar
   const { x: barX, width: barW } = clampTimelineIntervalToChartStripPx(
     rangeStart,
     rangeEnd,

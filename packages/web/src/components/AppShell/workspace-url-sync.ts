@@ -3,6 +3,7 @@ import {
   getInitialAssetTab,
   parseLineageAllDepsMode,
   parseLineageDownstreamDepth,
+  parseLineageGroupBy,
   parseLineageLensMode,
   parseLineageUpstreamDepth,
   parseRunsKind,
@@ -44,6 +45,21 @@ export interface UrlDerivedNavigationState {
   investigationSelection: InvestigationSelectionState;
 }
 
+function lineageDepthAndLensDefaults(search: string, preferences?: WorkspacePreferences) {
+  return {
+    upstreamDepth:
+      parseLineageUpstreamDepth(search) ?? preferences?.inventoryDefaults.lineageUpstreamDepth ?? 2,
+    downstreamDepth:
+      parseLineageDownstreamDepth(search) ??
+      preferences?.inventoryDefaults.lineageDownstreamDepth ??
+      2,
+    allDepsMode:
+      parseLineageAllDepsMode(search) ?? preferences?.inventoryDefaults.allDepsMode ?? false,
+    lensMode:
+      parseLineageLensMode(search) ?? preferences?.inventoryDefaults.lineageLensMode ?? 'type',
+  };
+}
+
 const defaultAssetViewState = (
   search: string,
   preferences?: WorkspacePreferences,
@@ -56,16 +72,7 @@ const defaultAssetViewState = (
   materializationKinds: new Set(),
   resourceQuery: '',
   selectedResourceId: parseSelectedResourceId(search),
-  upstreamDepth:
-    parseLineageUpstreamDepth(search) ?? preferences?.inventoryDefaults.lineageUpstreamDepth ?? 2,
-  downstreamDepth:
-    parseLineageDownstreamDepth(search) ??
-    preferences?.inventoryDefaults.lineageDownstreamDepth ??
-    2,
-  allDepsMode:
-    parseLineageAllDepsMode(search) ?? preferences?.inventoryDefaults.allDepsMode ?? false,
-  lensMode:
-    parseLineageLensMode(search) ?? preferences?.inventoryDefaults.lineageLensMode ?? 'type',
+  ...lineageDepthAndLensDefaults(search, preferences),
   activeLegendKeys: new Set(),
 });
 
@@ -162,18 +169,9 @@ export function createInitialNavigationState(
     timelineFilters: defaultTimelineFilters(search, preferences),
     lineageViewState: {
       ...buildInitialLineageViewState(search),
-      upstreamDepth:
-        parseLineageUpstreamDepth(search) ??
-        preferences?.inventoryDefaults.lineageUpstreamDepth ??
-        2,
-      downstreamDepth:
-        parseLineageDownstreamDepth(search) ??
-        preferences?.inventoryDefaults.lineageDownstreamDepth ??
-        2,
-      allDepsMode:
-        parseLineageAllDepsMode(search) ?? preferences?.inventoryDefaults.allDepsMode ?? false,
-      lensMode:
-        parseLineageLensMode(search) ?? preferences?.inventoryDefaults.lineageLensMode ?? 'type',
+      ...lineageDepthAndLensDefaults(search, preferences),
+      groupBy:
+        parseLineageGroupBy(search) ?? preferences?.inventoryDefaults.lineageGroupBy ?? 'none',
     },
     investigationSelection: defaultInvestigationSelection(search),
   };
@@ -242,6 +240,7 @@ const NAV_SEARCH_KEYS = [
   'down',
   'allDeps',
   'lens',
+  'group',
   'q',
 ] as const;
 
@@ -280,6 +279,11 @@ function applyInventoryUrl(
     url.searchParams.set('down', String(lineageViewState.downstreamDepth));
     url.searchParams.set('allDeps', lineageViewState.allDepsMode ? '1' : '0');
     url.searchParams.set('lens', lineageViewState.lensMode);
+    if (lineageViewState.groupBy === 'warehouse') {
+      url.searchParams.set('group', 'warehouse');
+    } else {
+      url.searchParams.delete('group');
+    }
   } else {
     deleteNavSearchKeys(url, new Set(['resource', 'assetTab', 'q']));
   }

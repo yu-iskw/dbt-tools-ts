@@ -60,10 +60,8 @@ export class ManifestGraph {
    * Build the graph from manifest data
    */
   private buildGraph(manifest: ParsedManifest): void {
-    // Add all nodes from manifest
     this.addNodes(manifest);
 
-    // Add edges based on dependencies
     this.addEdges(manifest);
   }
 
@@ -143,6 +141,7 @@ export class ManifestGraph {
       patch_path: this.optionalString(node.patch_path),
       database: this.optionalString(node.database),
       schema: this.optionalString(node.schema),
+      alias: this.optionalString(node.alias),
       compiled_code: this.optionalString(node.compiled_code),
       raw_code: this.optionalString(node.raw_code) ?? this.optionalString(node.raw_sql),
       ...(materialized != null ? { materialized } : {}),
@@ -156,6 +155,11 @@ export class ManifestGraph {
     return {
       ...this.baseNodeAttributes(uniqueId, source),
       resource_type: 'source',
+      database: this.optionalString(source.database),
+      schema: this.optionalString(source.schema),
+      // Sources expose the physical table name as `identifier`; stored as `alias` like models.
+      alias: this.optionalString(source.identifier),
+      relation_name: this.optionalString(source.relation_name),
     } as GraphNodeAttributes;
   }
 
@@ -471,14 +475,12 @@ export class ManifestGraph {
     const nodesByType = new Map<string, number>();
     let totalNodes = 0;
 
-    // Count nodes by type
     this.graph.forEachNode((_nodeId, attributes) => {
       totalNodes++;
       const type = attributes.resource_type || 'unknown';
       incrementMapCount(nodesByType, type);
     });
 
-    // Detect cycles using graphology-dag
     const hasCycles = hasCycle(this.graph);
 
     return {
@@ -634,7 +636,6 @@ export class ManifestGraph {
       const description =
         (attr?.comment as string | undefined) ?? (attr?.description as string | undefined);
 
-      // Add field node if it doesn't exist
       if (!this.graph.hasNode(fieldUniqueId)) {
         this.graph.addNode(fieldUniqueId, {
           unique_id: fieldUniqueId,
@@ -645,7 +646,6 @@ export class ManifestGraph {
           description,
         });
 
-        // Add internal edge from parent to field
         this.graph.addEdge(parentUniqueId, fieldUniqueId, {
           dependency_type: 'internal',
         });
@@ -662,18 +662,15 @@ export class ManifestGraph {
     for (const [targetCol, sourceCols] of Object.entries(dependencies)) {
       const targetFieldId = `${childNodeId}#${targetCol}`;
 
-      // Ensure target field node exists
       this.ensureFieldNode(childNodeId, targetCol);
 
       for (const source of sourceCols) {
-        // Resolve source table name/relation name to unique ID
         const sourceNodeId = this.resolveRelationToUniqueId(source.sourceTable);
         if (!sourceNodeId) continue;
 
         const sourceFieldId = `${sourceNodeId}#${source.sourceColumn}`;
         this.ensureFieldNode(sourceNodeId, source.sourceColumn);
 
-        // Add field edge from source field to target field
         if (!this.graph.hasEdge(sourceFieldId, targetFieldId)) {
           this.graph.addEdge(sourceFieldId, targetFieldId, {
             dependency_type: 'field',
@@ -694,7 +691,6 @@ export class ManifestGraph {
         package_name: parentAttr.package_name,
         parent_id: parentNodeId,
       });
-      // Add internal edge
       this.graph.addEdge(parentNodeId, fieldId, {
         dependency_type: 'internal',
       });
@@ -711,13 +707,11 @@ export class ManifestGraph {
   }
 
   private resolveRelationToUniqueId(relationName: string): string | undefined {
-    // Try exact match
     const normalized = relationName.toLowerCase();
     if (this.relationMap.has(normalized)) {
       return this.relationMap.get(normalized);
     }
 
-    // Try stripping quotes if any
     const unquoted = normalized.replace(/["`]/g, '');
     if (this.relationMap.has(unquoted)) {
       return this.relationMap.get(unquoted);

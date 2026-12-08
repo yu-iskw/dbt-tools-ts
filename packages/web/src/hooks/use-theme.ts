@@ -1,5 +1,7 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 
+import { readStoredString, writeStoredString } from '@web/lib/safe-storage';
+
 import type { ThemePreference } from '@web/lib/analysis-workspace/types';
 
 export type Theme = 'dark' | 'light';
@@ -60,13 +62,9 @@ export function useTheme(): {
   toggleTheme: () => void;
 } {
   const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
-    try {
-      const stored = window.localStorage.getItem('dbt-tools.theme');
-      if (stored === THEME_LIGHT || stored === THEME_DARK || stored === THEME_SYSTEM) {
-        return stored as ThemePreference;
-      }
-    } catch {
-      // ignore
+    const stored = readStoredString('dbt-tools.theme');
+    if (stored === THEME_LIGHT || stored === THEME_DARK || stored === THEME_SYSTEM) {
+      return stored as ThemePreference;
     }
     return THEME_SYSTEM;
   });
@@ -74,11 +72,7 @@ export function useTheme(): {
 
   useEffect(() => {
     setTheme(resolveThemePreference(themePreference));
-    try {
-      window.localStorage.setItem('dbt-tools.theme', themePreference);
-    } catch {
-      // ignore
-    }
+    writeStoredString('dbt-tools.theme', themePreference);
   }, [themePreference]);
 
   useEffect(() => {

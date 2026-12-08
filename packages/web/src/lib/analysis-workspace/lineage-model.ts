@@ -37,6 +37,8 @@ export interface LineageGraphModel {
   nodeWidth: number;
   nodeHeight: number;
   nodeRadius: number;
+  /** Vertical gap between stacked nodes in a column. */
+  rowGap: number;
   displayMode: LineageDisplayMode;
 }
 
@@ -469,6 +471,7 @@ export function buildLineageGraphModel({
     nodeWidth: geometry.nodeWidth,
     nodeHeight: geometry.nodeHeight,
     nodeRadius: geometry.nodeRadius,
+    rowGap: geometry.rowGap,
     displayMode,
   };
 }
@@ -496,8 +499,6 @@ export function getLineageGraphTypes(nodeLayouts: Map<string, LineageGraphNodeLa
   });
 }
 
-// ─── Lineage Lenses ──────────────────────────────────────────────────────────
-
 /** Soft pastel fill colors for the status lens (applied inline on SVG rects). */
 export const STATUS_LENS_FILLS: Record<string, string> = {
   positive: 'var(--bg-success-soft)',
@@ -508,8 +509,6 @@ export const STATUS_LENS_FILLS: Record<string, string> = {
 };
 
 const STATUS_LENS_FILL_MAP = mapFromRecord(STATUS_LENS_FILLS);
-
-// status lens used to be here
 
 const COVERAGE_DOCUMENTED_FILL = 'var(--bg-success-soft)';
 const COVERAGE_UNDOCUMENTED_FILL = 'var(--bg-danger-soft)';

@@ -36,5 +36,4 @@ export function normalizeAdapterResponseWithContext(
   return parser.parse(coerced);
 }
 
-// Re-export commonly-used utilities
 export { isAdapterResponseObject, coerceAdapterResponseInput };

@@ -1,6 +1,6 @@
 {
   "name": "@dbt-tools/cli",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "description": "Structured CLI for dbt artifact analysis — JSON, schema introspection, field filtering; for operators, CI, and agents",
   "keywords": [
     "dbt",
@@ -19,7 +19,7 @@
   },
   "homepage": "https://yu-iskw.github.io/dbt-tools-ts/",
   "engines": {
-    "node": ">=20"
+    "node": ">=24.22.1"
   },
   "bin": {
     "dbt-tools": "./dist/cli.js"
@@ -43,7 +43,7 @@
   "devDependencies": {
     "@types/node": "^25.5.2",
     "typescript": "^6.0.2",
-    "vitest": "^4.1.2"
+    "vitest": "^5.0.5"
   },
   "publishConfig": {
     "access": "public"

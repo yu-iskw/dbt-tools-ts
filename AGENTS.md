@@ -6,10 +6,22 @@
 - **[`CLAUDE.md`](CLAUDE.md)** is a Claude Code entry digest that points back here and adds Claude-specific coordination notes.
 - If anything disagrees, **this file wins**; update this file first, then adjust shorter mirrors such as `CLAUDE.md` or `.cursor/rules/*.mdc`.
 
+## When documentation and code disagree
+
+When a repository's documentation and its existing code disagree, follow the conventions used in the existing code, and in your final reply point out each inconsistency you found between the documentation and the code.
+
+"Documentation" includes this file, `CLAUDE.md`, editor rules, READMEs, `docs/`, ADRs, RFCs, and code comments. Treat what they say about the code as claims to check against the code, not as facts.
+
+- **Documented target state wins only when it is explicit.** Follow the documentation instead of the code only when the documentation says the code is legacy or a migration is in progress. For example: a "migration in progress", "legacy", or "deprecated" marker, `@deprecated` on the code you would copy, or an ADR/RFC with status _Accepted_ that is not superseded and is newer than the code it replaces. Ignore ADRs/RFCs that are _Proposed_, _Rejected_, _Deprecated_, or _Superseded_. Follow the superseding one.
+- **When you can't tell which is current,** compare recency (`git log -1 --format=%cs -- <doc>` vs the code paths). Prefer the newer source, and say that you did. If the choice changes behavior and is still unclear, ask before proceeding.
+- **Scope.** Apply the convention you choose to the code you are writing or changing. Don't rewrite working code, and don't edit documentation just to make the two agree, unless the task asks for it.
+- **Process and safety rules still apply.** Commands to run, quality gates, review/merge rules, and security constraints in this file are not descriptions of the code. Follow them.
+- **Report.** In your final reply (and in the PR description, if you open one), list each inconsistency: the document and section, what the code actually does, which one you followed, and why.
+
 ## Tech stack
 
 - **Package manager:** pnpm workspace.
-- **Node.js:** use [`.node-version`](.node-version) for local development and CI. Published packages require Node.js 20+.
+- **Node.js:** use [`.node-version`](.node-version) for local development and CI. Published packages require Node.js 24.22.1+ (Node 18, 20, and 25 are EOL).
 - **Language:** TypeScript. Unit tests use Vitest from the repository root (per-package [`vitest.config.ts`](packages/core/vitest.config.ts) projects; coverage and global thresholds only in root [`vitest.config.ts`](vitest.config.ts)).
 - **Repository boundary:** this repo owns `@dbt-tools/core`, `@dbt-tools/cli`, `@dbt-tools/mcp`, and `@dbt-tools/web`. `dbt-artifacts-parser` is an external npm dependency and upstream parser package, not a workspace package here.
 
@@ -53,7 +65,7 @@ Unless the user explicitly narrows scope, run the relevant gates from the reposi
 Root [`eslint.config.mjs`](eslint.config.mjs) layers `eslint-plugin-security` (code patterns) on top of Trunk security scanners (Trivy/OSV). See [`pnpm lint:security`](package.json) for dependency/CVE scope. Dynamic filesystem paths must go through [`packages/core/src/io/safe-fs.ts`](packages/core/src/io/safe-fs.ts) (`resolveSafePath` first); packaged fixture reads use [`packages/test-fixtures/dbt-artifacts-parser/test-utils.ts`](packages/test-fixtures/dbt-artifacts-parser/test-utils.ts). `pnpm lint:trunk-all` expects zero `eslint/security/*` findings—use `Map` / [`typed-map.ts`](packages/core/src/util/typed-map.ts) helpers instead of dynamic object indexing elsewhere.
 
 1. `pnpm test` for Vitest.
-2. `pnpm lint:report` and `pnpm knip`.
+2. `pnpm lint:report`, `pnpm knip`, and `pnpm lint:duplicates`.
 3. `pnpm coverage:report`.
 4. Full `pnpm lint` or scoped Trunk when touching Markdown, YAML, `.trunk/`, GitHub workflow files, or substantive CSS.
 5. `pnpm build` when the change spans package exports, shared TypeScript, worker protocol, package manifests, or publish-shaped behavior.
@@ -61,6 +73,20 @@ Root [`eslint.config.mjs`](eslint.config.mjs) layers `eslint-plugin-security` (c
 7. `pnpm verify:plugins` when changing `plugins/**`, `.agents/plugins/**`, `.cursor-plugin/**`, or `.claude/skills/dbt-tools-cli-plugin-skill/**`.
 
 For documentation-only and agent-resource edits, the default repo policy still expects `pnpm lint:report`, `pnpm knip`, and `pnpm coverage:report`; a user may explicitly narrow verification for migration or review work. Cursor mirror: [`.cursor/rules/coverage-and-lint-reports.mdc`](.cursor/rules/coverage-and-lint-reports.mdc).
+
+## Enforced rules
+
+Each recurring mistake class is stopped by a check, not by this prose. When you are corrected for a repeat, fix it and add the enforcing check here.
+
+| Rule                                                                                                                                     | Enforced by                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| No copy-pasted blocks of 8+ lines / 70+ tokens in production code; extract the shared helper                                             | `pnpm lint:duplicates` ([`.jscpd.json`](.jscpd.json), part of `pnpm lint`)                                          |
+| Browser storage goes through [`packages/web/src/lib/safe-storage.ts`](packages/web/src/lib/safe-storage.ts), never `window.localStorage` | ESLint `no-restricted-globals` / `no-restricted-properties` (web `src`)                                             |
+| No banner / section-divider comments                                                                                                     | ESLint `dbt-tools-comments/no-banner-comments` ([`eslint-rules/comment-rules.mjs`](eslint-rules/comment-rules.mjs)) |
+| No comments that narrate the next line (`// Load manifest`)                                                                              | ESLint `dbt-tools-comments/no-step-label-comments`                                                                  |
+| No JSDoc that only restates the declaration name                                                                                         | ESLint `dbt-tools-comments/no-restating-jsdoc`                                                                      |
+| No `TODO` / `FIXME` / `HACK` / `XXX` comments; no `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`                                        | ESLint `no-warning-comments`, `@typescript-eslint/ban-ts-comment`                                                   |
+| Every `eslint-disable` names one rule, has a `-- reason`, and still suppresses something                                                 | ESLint `eslint-comments/require-description`, `no-unlimited-disable`, `no-unused-disable`                           |
 
 ## Commands
 
@@ -71,6 +97,7 @@ pnpm test
 pnpm lint:report
 pnpm coverage:report
 pnpm knip
+pnpm lint:duplicates
 pnpm verify:plugins
 pnpm dev:web
 pnpm test:e2e

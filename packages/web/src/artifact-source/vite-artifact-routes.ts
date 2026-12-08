@@ -46,6 +46,34 @@ function parseArtifactSourceRequestOptions(
   };
 }
 
+function parseArtifactSourceRequest(
+  body: Record<string, unknown>,
+  res: ServerResponse,
+): {
+  kind: ArtifactSourceKind;
+  location: string;
+  gcsOptions: GcsArtifactSourceRequestOptions | undefined;
+} | null {
+  const typeRaw = body.type;
+  if (typeRaw !== 'local' && typeRaw !== 's3' && typeRaw !== 'gcs') {
+    sendJson(res, 400, {
+      error: 'Invalid or missing type (expected local, s3, or gcs).',
+    });
+    return null;
+  }
+  const parsedOptions = parseArtifactSourceRequestOptions(typeRaw, body);
+  if (!parsedOptions.ok) {
+    sendJson(res, 400, { error: parsedOptions.error });
+    return null;
+  }
+  const locationRaw = body.location;
+  return {
+    kind: typeRaw,
+    location: typeof locationRaw === 'string' ? locationRaw.trim() : '',
+    gcsOptions: parsedOptions.gcsOptions,
+  };
+}
+
 async function readJsonBody(request: IncomingMessage): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
@@ -179,29 +207,16 @@ async function respondArtifactConfigure(
   service: ArtifactSourceService,
 ): Promise<void> {
   const body = await readJsonBody(req);
-  const typeRaw = body.type;
-  const locationRaw = body.location;
   const runIdRaw = body.runId;
-  const location = typeof locationRaw === 'string' ? locationRaw.trim() : '';
   const runId = typeof runIdRaw === 'string' ? runIdRaw.trim() : undefined;
-  if (typeRaw !== 'local' && typeRaw !== 's3' && typeRaw !== 'gcs') {
-    sendJson(res, 400, {
-      error: 'Invalid or missing type (expected local, s3, or gcs).',
-    });
-    return;
-  }
-  const kind = typeRaw as ArtifactSourceKind;
-  const parsedOptions = parseArtifactSourceRequestOptions(kind, body);
-  if (!parsedOptions.ok) {
-    sendJson(res, 400, { error: parsedOptions.error });
-    return;
-  }
+  const request = parseArtifactSourceRequest(body, res);
+  if (!request) return;
   try {
     const status = await service.configureArtifactSource(
-      kind,
-      location,
+      request.kind,
+      request.location,
       runId,
-      parsedOptions.gcsOptions,
+      request.gcsOptions,
     );
     sendJson(res, 200, status);
   } catch (error) {
@@ -216,27 +231,13 @@ async function respondArtifactDiscover(
   res: ServerResponse,
   service: ArtifactSourceService,
 ): Promise<void> {
-  const body = await readJsonBody(req);
-  const typeRaw = body.type;
-  const locationRaw = body.location;
-  const location = typeof locationRaw === 'string' ? locationRaw.trim() : '';
-  if (typeRaw !== 'local' && typeRaw !== 's3' && typeRaw !== 'gcs') {
-    sendJson(res, 400, {
-      error: 'Invalid or missing type (expected local, s3, or gcs).',
-    });
-    return;
-  }
-  const kind = typeRaw as ArtifactSourceKind;
-  const parsedOptions = parseArtifactSourceRequestOptions(kind, body);
-  if (!parsedOptions.ok) {
-    sendJson(res, 400, { error: parsedOptions.error });
-    return;
-  }
+  const request = parseArtifactSourceRequest(await readJsonBody(req), res);
+  if (!request) return;
   try {
     const discovery = await service.discoverArtifactSource(
-      kind,
-      location,
-      parsedOptions.gcsOptions,
+      request.kind,
+      request.location,
+      request.gcsOptions,
     );
     sendJson(res, 200, discovery);
   } catch (error) {

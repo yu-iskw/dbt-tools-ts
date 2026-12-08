@@ -2,6 +2,7 @@ import { getObjectProperty } from '@dbt-tools/core/browser';
 import { useState } from 'react';
 
 import { EXPLORER_MODE_LABELS } from '@web/lib/analysis-workspace/constants';
+import { writeStoredString } from '@web/lib/safe-storage';
 
 import { buildExplorerTreeEmptySubtext, EXPLORER_UI_COPY } from './explorer-pane-copy';
 import {
@@ -51,11 +52,7 @@ export function ExplorerPane({
   const [filtersExpanded, setFiltersExpanded] = useState<boolean>(getInitialFiltersExpanded);
   const setFiltersExpandedPersisted = (next: boolean) => {
     setFiltersExpanded(next);
-    try {
-      window.localStorage.setItem(EXPLORER_FILTERS_STORAGE_KEY, String(next));
-    } catch {
-      // ignore localStorage failures
-    }
+    writeStoredString(EXPLORER_FILTERS_STORAGE_KEY, String(next));
   };
   const activeFilterCount =
     (resourceQuery.trim() ? 1 : 0) +

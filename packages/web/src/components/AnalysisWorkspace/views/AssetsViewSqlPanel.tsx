@@ -1,7 +1,6 @@
+import { CopyButton } from '../../ui/CopyButton';
+
 import type { ReactElement } from 'react';
-// ---------------------------------------------------------------------------
-// SQL syntax highlighting — zero-dependency tokenizer
-// ---------------------------------------------------------------------------
 const SQL_KEYWORDS = new Set(
   'SELECT FROM WHERE WITH AS JOIN ON GROUP BY ORDER LIMIT HAVING UNION CASE WHEN THEN ELSE END LEFT RIGHT INNER OUTER CROSS DISTINCT NULL AND OR NOT IN IS BETWEEN LIKE EXISTS INSERT INTO UPDATE SET DELETE CREATE TABLE VIEW REPLACE IF ASC DESC USING AT ZONE INTERVAL QUALIFY WINDOW ROWS RANGE UNBOUNDED PRECEDING FOLLOWING CURRENT ROW PARTITION OVER'.split(
     ' ',
@@ -151,18 +150,21 @@ function tokenizeSQL(sql: string): SqlToken[] {
 export function SqlPanel({ sql }: { sql: string }): ReactElement {
   const tokens = tokenizeSQL(sql);
   return (
-    <pre className="sql-panel">
-      <code>
-        {tokens.map((token, i) =>
-          token.type === 'plain' || token.type === 'identifier' ? (
-            token.value
-          ) : (
-            <span key={i} className={`sql-token-${token.type}`}>
-              {token.value}
-            </span>
-          ),
-        )}
-      </code>
-    </pre>
+    <div className="sql-panel-wrap">
+      <pre className="sql-panel">
+        <code>
+          {tokens.map((token, i) =>
+            token.type === 'plain' || token.type === 'identifier' ? (
+              token.value
+            ) : (
+              <span key={i} className={`sql-token-${token.type}`}>
+                {token.value}
+              </span>
+            ),
+          )}
+        </code>
+      </pre>
+      <CopyButton value={sql} label="SQL" />
+    </div>
   );
 }

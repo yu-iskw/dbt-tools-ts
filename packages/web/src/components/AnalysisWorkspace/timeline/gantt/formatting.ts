@@ -1,3 +1,5 @@
+import { readStoredString } from '@web/lib/safe-storage';
+
 import {
   LABEL_W,
   MIN_TICK_LABEL_GAP_PX,
@@ -35,24 +37,15 @@ export function getAvailableTimeZones(): string[] {
 
 export function getInitialTimeZone(): string {
   const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  try {
-    return window.localStorage.getItem(TIMELINE_TIMEZONE_STORAGE_KEY) || localTimeZone;
-  } catch {
-    return localTimeZone;
-  }
+  return readStoredString(TIMELINE_TIMEZONE_STORAGE_KEY) || localTimeZone;
 }
 
 /** Parsed label column width from localStorage, or default. */
 export function getInitialLabelColumnWidth(fallbackPx: number = LABEL_W): number {
-  try {
-    const raw = window.localStorage.getItem(TIMELINE_LABEL_WIDTH_STORAGE_KEY);
-    if (raw == null) return fallbackPx;
-    const n = Number.parseInt(raw, 10);
-    if (!Number.isFinite(n)) return fallbackPx;
-    return n;
-  } catch {
-    return fallbackPx;
-  }
+  const raw = readStoredString(TIMELINE_LABEL_WIDTH_STORAGE_KEY);
+  if (raw == null) return fallbackPx;
+  const n = Number.parseInt(raw, 10);
+  return Number.isFinite(n) ? n : fallbackPx;
 }
 
 export function isPositiveStatus(status: string): boolean {

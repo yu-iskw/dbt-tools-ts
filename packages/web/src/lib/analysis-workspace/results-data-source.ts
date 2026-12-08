@@ -5,7 +5,7 @@ import {
   isRunsAdapterSortBy,
 } from './runs-adapter-columns';
 import { defaultRunsSortDirection } from './runs-sort';
-import { matchesExecutionRowDashboardStatus } from './utils';
+import { executionRowSearchFields, matchesExecutionRowDashboardStatus } from './utils';
 
 import type { DashboardStatusFilter, RunsKind, RunsSortDirection, RunsViewState } from './types';
 import type { ExecutionRow, MaterializationKind } from '@web/types';
@@ -100,28 +100,7 @@ function buildSearchText(row: ExecutionRow): string {
         ]
       : []),
   ];
-  const sem = row.semantics;
-  const semBits = sem
-    ? [
-        sem.materialization,
-        sem.rawMaterialization ?? '',
-        sem.incrementalStrategy ?? '',
-        sem.relationName ?? '',
-      ]
-    : [];
-  return [
-    row.name,
-    row.resourceType,
-    row.packageName,
-    row.path ?? '',
-    row.uniqueId,
-    row.status,
-    row.threadId ?? '',
-    ...semBits,
-    ...adapterBits,
-  ]
-    .join(' ')
-    .toLowerCase();
+  return [...executionRowSearchFields(row), ...adapterBits].join(' ').toLowerCase();
 }
 
 function normalizeQuery(query: string): string {
@@ -160,19 +139,20 @@ function isDurationBandMatch(
   return row.executionTime >= 5;
 }
 
-const STATUS_TONE_SORT_RANK: Record<ExecutionRow['statusTone'], number> = {
-  danger: 0,
-  warning: 1,
-  positive: 2,
-  skipped: 3,
-  neutral: 4,
+/** Higher score = needs more attention. Ascending order puts calm rows first, so the default `desc` leads with problems. */
+const STATUS_TONE_ATTENTION_SCORE: Record<ExecutionRow['statusTone'], number> = {
+  positive: 0,
+  neutral: 1,
+  skipped: 2,
+  warning: 3,
+  danger: 4,
 };
 
-function compareRowsByToneThenDuration(left: ExecutionRow, right: ExecutionRow): number {
+function compareRowsByAttentionScore(left: ExecutionRow, right: ExecutionRow): number {
   const toneCompare =
-    STATUS_TONE_SORT_RANK[left.statusTone] - STATUS_TONE_SORT_RANK[right.statusTone];
+    STATUS_TONE_ATTENTION_SCORE[left.statusTone] - STATUS_TONE_ATTENTION_SCORE[right.statusTone];
   if (toneCompare !== 0) return toneCompare;
-  return right.executionTime - left.executionTime;
+  return left.executionTime - right.executionTime;
 }
 
 function compareAdapterValues(
@@ -216,7 +196,7 @@ function compareRowsAdapterOrAttentionFallback(
   direction: RunsSortDirection,
 ): number {
   if (!isRunsAdapterSortBy(sortBy)) {
-    return signedCompare(compareRowsByToneThenDuration(left, right), direction);
+    return signedCompare(compareRowsByAttentionScore(left, right), direction);
   }
   const key = getRunsAdapterColumnKey(sortBy);
   const leftField = getRunsAdapterField(left, key);
@@ -267,7 +247,7 @@ function compareRows(
         direction,
       );
     case 'attention':
-      return signedCompare(compareRowsByToneThenDuration(left, right), direction);
+      return signedCompare(compareRowsByAttentionScore(left, right), direction);
     default:
       return compareRowsAdapterOrAttentionFallback(left, right, sortBy, direction);
   }
@@ -323,22 +303,19 @@ export function createRunsResultsIndex(rows: ExecutionRow[]): RunsResultsIndex {
   };
 }
 
-export function filterRunsResultsIndex(
-  index: RunsResultsIndex,
-  query: Omit<RunsResultsQuery, 'limit' | 'sortBy' | 'sortDirection'> & {
-    sortBy?: RunsViewState['sortBy'];
-    sortDirection?: RunsViewState['sortDirection'];
-  },
-): RunsResultsIndexEntry[] {
+type RunsFilterQuery = Omit<RunsResultsQuery, 'limit' | 'sortBy' | 'sortDirection'>;
+
+/** Every filter except the kind/status facet pills, which form one single-select dimension. */
+type RunsBaseFilterQuery = Omit<RunsFilterQuery, 'kind' | 'status'>;
+
+function createBaseMatcher(query: RunsBaseFilterQuery): (entry: RunsResultsIndexEntry) => boolean {
   const normalizedQuery = normalizeQuery(query.query);
   const activeResourceTypes = new Set(query.resourceTypes);
   const activeMaterializationKinds = new Set(query.materializationKinds);
   const activeThreadIds = new Set(query.threadIds);
 
-  const matches = index.entries.filter((entry) => {
+  return (entry) => {
     const { row } = entry;
-    if (!isKindMatch(row, query.kind)) return false;
-    if (!isStatusMatch(row, query.status)) return false;
     if (normalizedQuery !== '' && !entry.searchText.includes(normalizedQuery)) return false;
     if (activeResourceTypes.size > 0 && !activeResourceTypes.has(row.resourceType)) return false;
     if (activeMaterializationKinds.size > 0) {
@@ -346,9 +323,32 @@ export function filterRunsResultsIndex(
       if (!activeMaterializationKinds.has(mk)) return false;
     }
     if (activeThreadIds.size > 0 && !activeThreadIds.has(row.threadId ?? '')) return false;
-    if (!isDurationBandMatch(row, query.durationBand)) return false;
-    return true;
-  });
+    return isDurationBandMatch(row, query.durationBand);
+  };
+}
+
+/** Facet pill counts: each pill counts the rows clicking it would show, so kind and status are ignored. */
+export function summarizeRunsFacets(
+  index: RunsResultsIndex,
+  query: RunsBaseFilterQuery,
+): RunsResultsSummary {
+  return summarize(index.entries.filter(createBaseMatcher(query)));
+}
+
+export function filterRunsResultsIndex(
+  index: RunsResultsIndex,
+  query: RunsFilterQuery & {
+    sortBy?: RunsViewState['sortBy'];
+    sortDirection?: RunsViewState['sortDirection'];
+  },
+): RunsResultsIndexEntry[] {
+  const matchesBase = createBaseMatcher(query);
+  const matches = index.entries.filter(
+    (entry) =>
+      isKindMatch(entry.row, query.kind) &&
+      isStatusMatch(entry.row, query.status) &&
+      matchesBase(entry),
+  );
 
   const sortBy = query.sortBy ?? 'attention';
   const sortDirection = query.sortDirection ?? defaultRunsSortDirection(sortBy);
@@ -365,6 +365,6 @@ export function queryRunsResultsIndex(
   return {
     rows: matches.slice(0, query.limit).map((entry) => entry.row),
     totalMatches: matches.length,
-    summary: summarize(matches),
+    summary: summarizeRunsFacets(index, query),
   };
 }

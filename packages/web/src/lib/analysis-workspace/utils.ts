@@ -34,6 +34,8 @@ export function formatSeconds(value: number | null | undefined): string {
     return `${minutes}m ${secs.toFixed(2).padStart(5, '0')}s`;
   }
   if (value >= 10) return `${value.toFixed(1)}s`;
+  if (value > 0 && value < 0.0005) return '<1ms';
+  if (value < 0.9995) return `${Math.round(value * 1000)}ms`;
   return `${value.toFixed(2)}s`;
 }
 
@@ -191,10 +193,7 @@ export function matchesAssetMaterializationKind(
   return activeKinds.has(kind);
 }
 
-export function matchesExecution(row: ExecutionRow, query: string): boolean {
-  if (!query) return true;
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) return true;
+export function executionRowSearchFields(row: ExecutionRow): string[] {
   const sem = row.semantics;
   const semBits = sem
     ? [
@@ -213,7 +212,14 @@ export function matchesExecution(row: ExecutionRow, query: string): boolean {
     row.status,
     row.threadId ?? '',
     ...semBits,
-  ].some((value) => value.toLowerCase().includes(normalized));
+  ];
+}
+
+export function matchesExecution(row: ExecutionRow, query: string): boolean {
+  if (!query) return true;
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return true;
+  return executionRowSearchFields(row).some((value) => value.toLowerCase().includes(normalized));
 }
 
 /** Runs / health execution lists: `issues` means danger or warning on the row (not explorer test rollup). */

@@ -6,50 +6,10 @@
  * no regression in metadata capture while adding adapter-specific extraction.
  */
 
-import { readFiniteNumber, readNonEmptyString, isPlainObject } from '../../metrics';
+import { extractBaseFields, isPlainObject } from '../../metrics';
 
 import type { AdapterResponseMetrics } from '../../metrics';
-
-/**
- * Extracts generic/base fields from adapter response input.
- * These fields are common across adapters and should be preserved
- * even when using typed adapter parsers.
- *
- * @param input - Raw adapter response object
- * @returns Partial AdapterResponseMetrics with extracted generic fields
- */
-export function extractBaseFields(input: unknown): Partial<AdapterResponseMetrics> {
-  if (!isPlainObject(input)) {
-    return {};
-  }
-
-  // Base fields present in all adapters
-  const bytesProcessed = readFiniteNumber(input, 'bytes_processed');
-  const bytesBilled = readFiniteNumber(input, 'bytes_billed');
-  const slotMs = readFiniteNumber(input, 'slot_ms');
-  const rowsAffected = readFiniteNumber(input, 'rows_affected');
-
-  const adapterCode = readNonEmptyString(input, 'code');
-  const adapterMessage = readNonEmptyString(input, '_message');
-
-  // Query/job ID: prefer query_id but fall back to job_id (BigQuery pattern)
-  const queryId = readNonEmptyString(input, 'query_id') ?? readNonEmptyString(input, 'job_id');
-
-  const projectId = readNonEmptyString(input, 'project_id');
-  const location = readNonEmptyString(input, 'location');
-
-  return {
-    ...(bytesProcessed !== undefined ? { bytesProcessed } : {}),
-    ...(bytesBilled !== undefined ? { bytesBilled } : {}),
-    ...(slotMs !== undefined ? { slotMs } : {}),
-    ...(rowsAffected !== undefined ? { rowsAffected } : {}),
-    ...(adapterCode !== undefined ? { adapterCode } : {}),
-    ...(adapterMessage !== undefined ? { adapterMessage } : {}),
-    ...(queryId !== undefined ? { queryId } : {}),
-    ...(projectId !== undefined ? { projectId } : {}),
-    ...(location !== undefined ? { location } : {}),
-  };
-}
+import type { AdapterResponseParser } from '../types';
 
 /**
  * Merge base fields, adapter-specific fields, and raw keys into a canonical
@@ -69,5 +29,16 @@ export function mergeWithBaseFields(
     ...extractBaseFields(input),
     ...extraFields,
     rawKeys,
+  };
+}
+
+/**
+ * Parser for adapters whose response carries only the base fields. It has no `canParse`,
+ * so dispatch selects it by exact adapter type only.
+ */
+export function createBaseFieldsParser(name: string): AdapterResponseParser {
+  return {
+    name,
+    parse: (input) => mergeWithBaseFields(input, {}),
   };
 }

@@ -9,8 +9,6 @@ import {
 
 import type { StatusTone } from '@web/types';
 
-// ─── Types ──────────────────────────────────────────────────────────────────
-
 interface ToastItem {
   id: number;
   message: string;
@@ -22,14 +20,10 @@ interface ToastContextValue {
   toast: (message: string, tone?: StatusTone) => void;
 }
 
-// ─── Context ────────────────────────────────────────────────────────────────
-
 const ToastContext = createContext<ToastContextValue>({ toast: () => {} });
 
 let nextId = 0;
 const DISMISS_MS = 4000;
-
-// ─── Provider ───────────────────────────────────────────────────────────────
 
 export function ToastProvider({ children }: { children: ReactNode }): ReactElement {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -70,8 +64,6 @@ export function ToastProvider({ children }: { children: ReactNode }): ReactEleme
     </ToastContext.Provider>
   );
 }
-
-// ─── Hook ───────────────────────────────────────────────────────────────────
 
 /** Returns the `toast` function to imperatively show toast notifications. */
 export function useToast(): ToastContextValue {

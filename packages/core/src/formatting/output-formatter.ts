@@ -145,9 +145,6 @@ export function formatDeps(
   return lines.join('\n');
 }
 
-/**
- * Bottleneck node for formatting
- */
 export interface BottleneckNodeForFormat {
   unique_id: string;
   name?: string;

@@ -6,8 +6,6 @@ import {
   loadManifest,
   validateSafePath,
   validateNoControlChars,
-  FieldFilter,
-  formatOutput,
   shouldOutputJSON,
   discoverResources,
   buildDiscoverWebUrl,
@@ -19,6 +17,7 @@ import {
   resolveCliArtifactPaths,
   type ArtifactRootCliOptions,
 } from '../../internal/cli-artifact-resolve';
+import { printJsonOutput } from '../../internal/cli-json-output';
 
 export type DiscoverCliOptions = ArtifactRootCliOptions & {
   type?: string;
@@ -144,14 +143,7 @@ export async function discoverAction(
     });
 
     if (useJson) {
-      let out: unknown = enriched;
-      if (options.fields) {
-        out = FieldFilter.filterFields(
-          enriched as unknown as Record<string, unknown>,
-          options.fields,
-        );
-      }
-      console.log(formatOutput(out, true));
+      printJsonOutput(enriched, options.fields);
     } else {
       let text = formatDiscoverHuman(output);
       if (enriched.web_url) {

@@ -1,6 +1,4 @@
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import { parseManifest } from 'dbt-artifacts-parser/manifest';
-// @ts-expect-error - workspace package, TypeScript resolves via package.json
 import { loadTestManifest } from 'dbt-artifacts-parser/test-utils';
 import { describe, it, expect } from 'vitest';
 
@@ -195,7 +193,6 @@ describe('ManifestGraph', () => {
       const graphologyGraph = graph.getGraph();
       let testNodeId: string | null = null;
 
-      // Find a node that has upstream dependencies
       graphologyGraph.forEachNode((nodeId) => {
         const inbound = graphologyGraph.inboundNeighbors(nodeId);
         if (inbound.length > 0 && !testNodeId) {
@@ -260,7 +257,6 @@ describe('ManifestGraph', () => {
       const graphologyGraph = graph.getGraph();
       let testNodeId: string | null = null;
 
-      // Find a node that has downstream dependents
       graphologyGraph.forEachNode((nodeId) => {
         const outbound = graphologyGraph.outboundNeighbors(nodeId);
         if (outbound.length > 0 && !testNodeId) {
@@ -579,7 +575,6 @@ describe('ManifestGraph', () => {
 
     it('should add field-to-field edges and resolve relation names', () => {
       const manifestJson = loadTestManifest('v12', 'manifest_1.10.json');
-      // Add relation_name to a node for testing resolution
       const rawManifest = structuredClone(manifestJson) as Record<string, unknown>;
       const nodes = getObjectProperty(rawManifest, 'nodes') as Record<string, unknown> | undefined;
       const stgCustomers = nodes

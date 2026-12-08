@@ -7,18 +7,6 @@
  * - May also include generic fields like query_id, code, etc.
  */
 
-import { mergeWithBaseFields } from './base';
+import { createBaseFieldsParser } from './base';
 
-import type { AdapterResponseMetrics } from '../../metrics';
-import type { AdapterResponseParser } from '../types';
-
-export const redshiftAdapterResponseParser: AdapterResponseParser = {
-  name: 'redshift',
-
-  parse(input: unknown): AdapterResponseMetrics {
-    return mergeWithBaseFields(input, {});
-  },
-
-  // Redshift has no distinctive heuristic keys
-  // Let exact type match handle it
-};
+export const redshiftAdapterResponseParser = createBaseFieldsParser('redshift');

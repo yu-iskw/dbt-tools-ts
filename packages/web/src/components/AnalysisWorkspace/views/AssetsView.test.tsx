@@ -64,6 +64,7 @@ function makeAnalysis(resources: ResourceNode[], executions: ExecutionRow[] = []
     bundles: [],
     graph: { nodes: [], edges: [] },
     resourceGroups: [],
+    ganttData: [],
     executions,
     dependencyIndex: {
       'model.jaffle_shop.orders': {
@@ -149,6 +150,7 @@ function renderAssetsView({
           downstreamDepth: 2,
           allDepsMode: false,
           lensMode: 'type',
+          groupBy: 'none',
           activeLegendKeys: new Set(),
         }}
         onLineageViewStateChange={onLineageViewStateChange}

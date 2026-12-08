@@ -42,15 +42,11 @@ const heuristicParsers: AdapterResponseParser[] = [
   athenaAdapterResponseParser,
 ];
 
-/**
- * Implementation of the parser registry.
- */
 class AdapterResponseParserRegistryImpl implements AdapterResponseParserRegistry {
   selectParser(
     adapterType: string | null | undefined,
     adapterResponse: unknown,
   ): AdapterResponseParser {
-    // 1. Try exact adapter type match (if compatible)
     if (adapterType && typeof adapterType === 'string') {
       const normalizedType = adapterType.toLowerCase().trim();
       const exactParser = parsersByAdapterType.get(normalizedType);
@@ -63,14 +59,12 @@ class AdapterResponseParserRegistryImpl implements AdapterResponseParserRegistry
       }
     }
 
-    // 2. Try heuristic matching (canParse)
     for (const parser of heuristicParsers) {
       if (parser.canParse && parser.canParse(adapterResponse)) {
         return parser;
       }
     }
 
-    // 3. Fall back to generic parser
     return genericAdapterResponseParser;
   }
 }

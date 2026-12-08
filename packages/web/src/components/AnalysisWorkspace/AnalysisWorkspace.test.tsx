@@ -25,6 +25,7 @@ function makeAnalysis(
     graph: { nodes: [], edges: [] },
     resources,
     projectName: 'pkg',
+    ganttData: [],
     executions: [],
     dependencyIndex,
   } as unknown as AnalysisState;
@@ -85,6 +86,7 @@ const noopLineage = {
   downstreamDepth: 2,
   allDepsMode: false,
   lensMode: 'type' as const,
+  groupBy: 'none' as const,
   activeLegendKeys: new Set<string>(),
 };
 

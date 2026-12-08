@@ -1,5 +1,8 @@
+import { createPortal } from 'react-dom';
+
 import { formatSeconds } from '@web/lib/analysis-workspace/utils';
 
+import { NodeActions } from '../NodeActions';
 import { formatResourceTypeLabel } from '../shared';
 
 import { LineageGraphInteractiveHotspots } from './LineageGraphInteractiveHotspots';
@@ -7,12 +10,14 @@ import { LineageGraphLegendBar } from './LineageGraphLegendBar';
 import { LineageGraphSvgBody } from './LineageGraphSvgBody';
 import { LineageGraphZoomToolbar } from './LineageGraphZoomToolbar';
 
+import type { LineageGroupingView } from './use-grouped-lineage-layout';
 import type {
   LineageDisplayMode,
   LineageGraphModel,
   LineageGraphNodeLayout,
   LensLegendItem,
 } from '@web/lib/analysis-workspace/lineage-model';
+import type { NodeActionContext, NodeNavigate } from '@web/lib/analysis-workspace/node-actions';
 import type { LensMode } from '@web/lib/analysis-workspace/types';
 import type { ReactElement, Dispatch, MutableRefObject, RefObject, SetStateAction } from 'react';
 
@@ -51,6 +56,7 @@ export function LineageGraphSurfaceView({
   visibleEdges,
   highlightedIds,
   hasHoverFocus,
+  restingFocusId,
   getEffectivePos,
   svgWidth,
   svgHeight,
@@ -68,8 +74,14 @@ export function LineageGraphSurfaceView({
   tooltipLayout,
   tooltipPosition,
   contextMenu,
+  contextMenuRef,
+  nodeActionContext,
+  onNavigateTo,
+  grouping,
 }: {
   model: LineageGraphModel;
+  /** Null in ungrouped mode; grouped mode also disables node dragging and Reset layout. */
+  grouping: LineageGroupingView | null;
   displayMode: LineageDisplayMode;
   fullscreen: boolean;
   lensMode: LensMode;
@@ -84,6 +96,8 @@ export function LineageGraphSurfaceView({
   visibleEdges: LineageGraphModel['graphEdges'];
   highlightedIds: Set<string>;
   hasHoverFocus: boolean;
+  /** Dense graphs: edges not touching this node rest at a lower opacity. */
+  restingFocusId: string | null;
   getEffectivePos: (nodeId: string, baseX: number, baseY: number) => { x: number; y: number };
   svgWidth: number;
   svgHeight: number;
@@ -101,6 +115,9 @@ export function LineageGraphSurfaceView({
   tooltipLayout: LineageGraphNodeLayout | null;
   tooltipPosition: { left: number; top: number } | null;
   contextMenu: { x: number; y: number; nodeId: string } | null;
+  contextMenuRef: RefObject<HTMLDivElement | null>;
+  nodeActionContext: NodeActionContext;
+  onNavigateTo: NodeNavigate;
 }): ReactElement {
   return (
     <div
@@ -111,6 +128,15 @@ export function LineageGraphSurfaceView({
         legendItems={legendItems}
         activeLegendKeys={activeLegendKeys}
         onToggleLegendKey={onToggleLegendKey}
+        groupLegend={
+          grouping
+            ? {
+                crossingCounts: grouping.crossingCounts,
+                crossingsOnly: grouping.crossingsOnly,
+                onToggleCrossingsOnly: grouping.onToggleCrossingsOnly,
+              }
+            : null
+        }
       />
       <LineageGraphZoomToolbar
         zoom={zoom}
@@ -187,6 +213,10 @@ export function LineageGraphSurfaceView({
                 lensMode={lensMode}
                 highlightedIds={highlightedIds}
                 hasHoverFocus={hasHoverFocus}
+                restingFocusId={restingFocusId}
+                groupRects={grouping?.groupRects}
+                edgeCrossings={grouping?.edgeCrossings ?? null}
+                relationLabels={grouping !== null}
               />
             </svg>
             <LineageGraphInteractiveHotspots
@@ -204,6 +234,7 @@ export function LineageGraphSurfaceView({
               setTooltipNodeId={setTooltipNodeId}
               setContextMenu={setContextMenu}
               setNodeOffsets={setNodeOffsets}
+              dragEnabled={grouping === null}
             />
           </div>
           {tooltipLayout && tooltipPosition && (
@@ -241,30 +272,43 @@ export function LineageGraphSurfaceView({
           )}
         </div>
       </div>
-      {contextMenu && (
-        <div
-          className="graph-context-menu"
-          style={{ left: contextMenu.x, top: contextMenu.y }}
-          onPointerDown={(e) => e.stopPropagation()}
-        >
-          <button
-            type="button"
-            className="graph-context-menu__item"
-            onClick={() => {
-              onSelectResource(contextMenu.nodeId);
-              setContextMenu(null);
-            }}
+      {/* Portal: ancestors use backdrop-filter, which would make them the containing block
+          for this position:fixed menu and offset/clip it. */}
+      {contextMenu &&
+        createPortal(
+          <div
+            ref={contextMenuRef}
+            className="graph-context-menu"
+            style={{ left: contextMenu.x, top: contextMenu.y }}
+            onPointerDown={(e) => e.stopPropagation()}
           >
-            Focus on this node
-          </button>
-          {(() => {
-            const layout = visibleNodeLayouts.get(contextMenu.nodeId);
-            return layout ? (
-              <div className="graph-context-menu__label">{layout.resource.name}</div>
-            ) : null;
-          })()}
-        </div>
-      )}
+            <button
+              type="button"
+              className="graph-context-menu__item"
+              onClick={() => {
+                onSelectResource(contextMenu.nodeId);
+                setContextMenu(null);
+              }}
+            >
+              Focus on this node
+            </button>
+            <NodeActions
+              variant="menu"
+              nodeId={contextMenu.nodeId}
+              context={nodeActionContext}
+              exclude={['inventory', 'lineage']}
+              onNavigateTo={onNavigateTo}
+              onAfterAction={() => setContextMenu(null)}
+            />
+            {(() => {
+              const layout = visibleNodeLayouts.get(contextMenu.nodeId);
+              return layout ? (
+                <div className="graph-context-menu__label">{layout.resource.name}</div>
+              ) : null;
+            })()}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

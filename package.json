@@ -1,6 +1,6 @@
 {
   "name": "dbt-tools",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Standalone monorepo for the @dbt-tools packages.",
   "keywords": [
@@ -24,8 +24,9 @@
     "format:without-trunk": "pnpm format:eslint && pnpm format:prettier",
     "knip": "knip",
     "knip:fix": "knip --fix",
-    "lint": "pnpm lint:trunk && pnpm format:eslint && pnpm lint:eslint && pnpm lint:stylelint && pnpm knip",
-    "lint:all": "pnpm lint:trunk-all && pnpm format:eslint && pnpm lint:eslint && pnpm security:grype",
+    "lint": "pnpm lint:trunk && pnpm format:eslint && pnpm lint:eslint && pnpm lint:stylelint && pnpm knip && pnpm lint:duplicates",
+    "lint:all": "pnpm lint:trunk-all && pnpm format:eslint && pnpm lint:eslint && pnpm lint:duplicates && pnpm security:grype",
+    "lint:duplicates": "jscpd",
     "lint:eslint": "eslint .",
     "lint:knip": "knip",
     "lint:report": "node scripts/eslint-score.mjs",
@@ -53,7 +54,7 @@
     "@trunkio/launcher": "^1.3.4",
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.59.1",
-    "@vitest/coverage-v8": "^4.1.2",
+    "@vitest/coverage-v8": "^5.0.5",
     "@vitest/eslint-plugin": "^1.6.16",
     "eslint": "^10.2.0",
     "eslint-import-resolver-typescript": "^4.4.4",
@@ -65,6 +66,7 @@
     "eslint-plugin-security": "^4.0.0",
     "eslint-plugin-sonarjs": "^4.0.3",
     "eslint-plugin-unicorn": "^64.0.0",
+    "jscpd": "^5.4.3",
     "jsdom": "^29.0.1",
     "knip": "^6.3.0",
     "prettier": "^3.8.1",
@@ -72,12 +74,12 @@
     "stylelint-config-standard": "^40.0.0",
     "stylelint-declaration-strict-value": "^1.11.1",
     "typescript": "^6.0.2",
-    "vite": "^8.2.0",
-    "vitest": "^4.1.3"
+    "vite": "^8.3.8",
+    "vitest": "^5.0.5"
   },
   "packageManager": "pnpm@11.0.5",
   "engines": {
-    "node": ">=24.13.0",
+    "node": ">=24.22.1",
     "pnpm": ">=11.0.0"
   }
 }

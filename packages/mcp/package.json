@@ -1,6 +1,6 @@
 {
   "name": "@dbt-tools/mcp",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "description": "MCP server for long-lived dbt artifact analysis backed by @dbt-tools/core",
   "keywords": [
     "dbt",
@@ -19,7 +19,7 @@
   },
   "homepage": "https://yu-iskw.github.io/dbt-tools-ts/",
   "engines": {
-    "node": ">=20"
+    "node": ">=24.22.1"
   },
   "type": "module",
   "bin": {
@@ -40,14 +40,14 @@
   },
   "dependencies": {
     "@dbt-tools/core": "workspace:*",
-    "@modelcontextprotocol/server": "^2.0.0",
-    "zod": "^4.4.3"
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "^2.0.0",
+    "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^25.5.2",
     "typescript": "^6.0.2",
-    "vitest": "^4.1.2"
+    "vitest": "^5.0.5"
   },
   "publishConfig": {
     "access": "public"

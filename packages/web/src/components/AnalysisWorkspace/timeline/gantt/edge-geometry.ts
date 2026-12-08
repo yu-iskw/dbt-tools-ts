@@ -75,16 +75,14 @@ function resourceTypeRank(resourceType: string | undefined): number {
   return UPSTREAM_RESOURCE_RANK_MAP.get(resourceType) ?? 98;
 }
 
-/**
- * Deterministic order: sibling tests first, then resource-type priority, then
- * temporal proximity (upstream `end` closest to focus `start`), then id.
- */
-export function rankInboundNeighborIds(
-  inboundOnTimeline: string[],
+function rankNeighborIds(
+  neighborIds: string[],
   focusItem: GanttItem,
   itemById: Map<string, GanttItem>,
+  proximityTo: (item: GanttItem | undefined) => number,
+  focusAnchor: number,
 ): string[] {
-  return [...inboundOnTimeline].sort((a, b) => {
+  return [...neighborIds].sort((a, b) => {
     const ia = itemById.get(a);
     const ib = itemById.get(b);
     const sa = isSiblingTestNeighbor(ia, focusItem) ? 0 : 1;
@@ -95,12 +93,30 @@ export function rankInboundNeighborIds(
     const rb = resourceTypeRank(ib?.resourceType);
     if (ra !== rb) return ra - rb;
 
-    const da = Math.abs((ia?.end ?? 0) - focusItem.start);
-    const db = Math.abs((ib?.end ?? 0) - focusItem.start);
+    const da = Math.abs(proximityTo(ia) - focusAnchor);
+    const db = Math.abs(proximityTo(ib) - focusAnchor);
     if (da !== db) return da - db;
 
     return a.localeCompare(b);
   });
+}
+
+/**
+ * Deterministic order: sibling tests first, then resource-type priority, then
+ * temporal proximity (upstream `end` closest to focus `start`), then id.
+ */
+export function rankInboundNeighborIds(
+  inboundOnTimeline: string[],
+  focusItem: GanttItem,
+  itemById: Map<string, GanttItem>,
+): string[] {
+  return rankNeighborIds(
+    inboundOnTimeline,
+    focusItem,
+    itemById,
+    (item) => item?.end ?? 0,
+    focusItem.start,
+  );
 }
 
 /**
@@ -130,23 +146,13 @@ export function rankOutboundNeighborIds(
   focusItem: GanttItem,
   itemById: Map<string, GanttItem>,
 ): string[] {
-  return [...outboundOnTimeline].sort((a, b) => {
-    const ia = itemById.get(a);
-    const ib = itemById.get(b);
-    const sa = isSiblingTestNeighbor(ia, focusItem) ? 0 : 1;
-    const sb = isSiblingTestNeighbor(ib, focusItem) ? 0 : 1;
-    if (sa !== sb) return sa - sb;
-
-    const ra = resourceTypeRank(ia?.resourceType);
-    const rb = resourceTypeRank(ib?.resourceType);
-    if (ra !== rb) return ra - rb;
-
-    const da = Math.abs((ia?.start ?? 0) - focusItem.end);
-    const db = Math.abs((ib?.start ?? 0) - focusItem.end);
-    if (da !== db) return da - db;
-
-    return a.localeCompare(b);
-  });
+  return rankNeighborIds(
+    outboundOnTimeline,
+    focusItem,
+    itemById,
+    (item) => item?.start ?? 0,
+    focusItem.end,
+  );
 }
 
 export interface FocusTimelineEdgesOptions {

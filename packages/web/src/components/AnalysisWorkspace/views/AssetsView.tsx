@@ -9,8 +9,10 @@ import {
 } from 'react';
 
 import { useResourceCode } from '@web/hooks/use-resource-code';
+import { buildNodeActionContext } from '@web/lib/analysis-workspace/node-actions';
 
 import { EmptyState } from '../../EmptyState';
+import { CopyButton } from '../../ui/CopyButton';
 import { LineagePanel } from '../lineage/LineagePanel';
 import { MaterializationSemanticsBadge } from '../MaterializationSemanticsBadge';
 import { ResourceTypeBadge } from '../shared';
@@ -64,6 +66,8 @@ export function AssetsView({
     [analysis.resources],
   );
 
+  const nodeActionContext = useMemo(() => buildNodeActionContext(analysis), [analysis]);
+
   const executionRowForSummary: ExecutionRow | null = useMemo(() => {
     if (resource == null) return null;
     return analysis.executions.find((row) => row.uniqueId === resource.uniqueId) ?? null;
@@ -74,6 +78,7 @@ export function AssetsView({
   const allDepsMode = lineageViewState.allDepsMode;
   const lensMode = lineageViewState.lensMode;
   const activeLegendKeys = lineageViewState.activeLegendKeys;
+  const groupBy = lineageViewState.groupBy;
 
   const setUpstreamDepth: Dispatch<SetStateAction<number>> = (v) =>
     onLineageViewStateChange((cur) => ({
@@ -95,6 +100,11 @@ export function AssetsView({
       ...cur,
       lensMode: mode,
       activeLegendKeys: new Set(),
+    }));
+  const setGroupBy = (mode: LineageViewState['groupBy']) =>
+    onLineageViewStateChange((cur) => ({
+      ...cur,
+      groupBy: mode,
     }));
   const setActiveLegendKeys: Dispatch<SetStateAction<Set<string>>> = (value) =>
     onLineageViewStateChange((cur) => ({
@@ -163,12 +173,16 @@ export function AssetsView({
     downstreamDepth,
     allDepsMode,
     lensMode,
+    groupBy,
     activeLegendKeys,
     setUpstreamDepth,
     setDownstreamDepth,
     setAllDepsMode,
     setLensMode,
+    setGroupBy,
     setActiveLegendKeys,
+    nodeActionContext,
+    onNavigateTo,
     onSelectResource: (id: string) => {
       onSelectResource(id);
       onLineageViewStateChange((current) => ({
@@ -204,6 +218,7 @@ export function AssetsView({
           >
             Open in Timeline
           </button>
+          <CopyButton value={resource.uniqueId} label="unique ID" />
         </div>
       </section>
       <div className="asset-workspace__body">

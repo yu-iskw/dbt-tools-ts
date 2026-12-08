@@ -131,9 +131,6 @@ export interface BottleneckNode {
   status: string;
 }
 
-/**
- * Result of bottleneck detection
- */
 export interface BottleneckResult {
   nodes: BottleneckNode[];
   total_execution_time: number;

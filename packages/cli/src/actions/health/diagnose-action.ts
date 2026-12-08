@@ -6,8 +6,6 @@ import {
   loadManifest,
   validateSafePath,
   validateNoControlChars,
-  FieldFilter,
-  formatOutput,
   shouldOutputJSON,
   resolveIntentTarget,
 } from '@dbt-tools/core';
@@ -16,6 +14,7 @@ import {
   resolveCliArtifactPaths,
   type ArtifactRootCliOptions,
 } from '../../internal/cli-artifact-resolve';
+import { printJsonOutput } from '../../internal/cli-json-output';
 
 export type DiagnoseCliOptions = ArtifactRootCliOptions & {
   fields?: string;
@@ -71,14 +70,7 @@ export async function diagnoseRunAction(
 
     const useJson = shouldOutputJSON(options.json, options.noJson);
     if (useJson) {
-      let out: unknown = output;
-      if (options.fields) {
-        out = FieldFilter.filterFields(
-          output as unknown as Record<string, unknown>,
-          options.fields,
-        );
-      }
-      console.log(formatOutput(out, true));
+      printJsonOutput(output, options.fields);
     } else {
       console.log(
         [
@@ -143,14 +135,7 @@ export async function diagnoseNodeAction(
 
     const useJson = shouldOutputJSON(options.json, options.noJson);
     if (useJson) {
-      let out: unknown = output;
-      if (options.fields) {
-        out = FieldFilter.filterFields(
-          output as unknown as Record<string, unknown>,
-          options.fields,
-        );
-      }
-      console.log(formatOutput(out, true));
+      printJsonOutput(output, options.fields);
     } else {
       console.log(
         [
