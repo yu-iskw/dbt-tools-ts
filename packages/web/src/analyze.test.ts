@@ -51,20 +51,17 @@ function readManifestEntry(
 ): Record<string, unknown> | undefined {
   const fromNodes = manifestJson.nodes
     ? (getObjectProperty(manifestJson.nodes as Record<string, unknown>, uniqueId) as
-        | Record<string, unknown>
-        | undefined)
+        Record<string, unknown> | undefined)
     : undefined;
   if (fromNodes) return fromNodes;
   const fromSources = manifestJson.sources
     ? (getObjectProperty(manifestJson.sources as Record<string, unknown>, uniqueId) as
-        | Record<string, unknown>
-        | undefined)
+        Record<string, unknown> | undefined)
     : undefined;
   if (fromSources) return fromSources;
   const disabled = manifestJson.disabled
     ? (getObjectProperty(manifestJson.disabled as Record<string, unknown>, uniqueId) as
-        | Array<Record<string, unknown>>
-        | undefined)
+        Array<Record<string, unknown>> | undefined)
     : undefined;
   return disabled?.at(0);
 }

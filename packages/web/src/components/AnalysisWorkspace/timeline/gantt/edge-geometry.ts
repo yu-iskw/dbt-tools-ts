@@ -66,8 +66,7 @@ function getTimelineAdjacencyEntry(
   nodeId: string,
 ): TimelineAdjacencyEntry | undefined {
   return getObjectProperty(timelineAdjacency as Record<string, unknown>, nodeId) as
-    | TimelineAdjacencyEntry
-    | undefined;
+    TimelineAdjacencyEntry | undefined;
 }
 
 function resourceTypeRank(resourceType: string | undefined): number {

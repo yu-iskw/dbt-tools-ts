@@ -579,8 +579,7 @@ describe('ManifestGraph', () => {
       const nodes = getObjectProperty(rawManifest, 'nodes') as Record<string, unknown> | undefined;
       const stgCustomers = nodes
         ? (getObjectProperty(nodes, 'model.jaffle_shop.stg_customers') as
-            | Record<string, unknown>
-            | undefined)
+            Record<string, unknown> | undefined)
         : undefined;
       if (stgCustomers == null) {
         throw new Error('Missing stg_customers node in test manifest');

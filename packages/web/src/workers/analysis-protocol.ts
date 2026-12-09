@@ -87,9 +87,7 @@ export interface SearchResourcesErrorMessage {
 }
 
 export type AnalysisWorkerRequest =
-  | GetResourceCodeMessage
-  | LoadAnalysisMessage
-  | SearchResourcesMessage;
+  GetResourceCodeMessage | LoadAnalysisMessage | SearchResourcesMessage;
 
 export type AnalysisWorkerResponse =
   | AnalysisErrorMessage

@@ -4,12 +4,7 @@
  */
 
 export type WarehouseAdapterType =
-  | 'athena'
-  | 'bigquery'
-  | 'postgres'
-  | 'redshift'
-  | 'snowflake'
-  | 'spark';
+  'athena' | 'bigquery' | 'postgres' | 'redshift' | 'snowflake' | 'spark';
 
 export type CommonExecutionSort = 'execution_time_asc' | 'execution_time_desc' | 'unique_id';
 

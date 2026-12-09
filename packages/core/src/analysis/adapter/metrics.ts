@@ -8,12 +8,7 @@
 import { getObjectProperty, incrementMapCount, setObjectProperty } from '../../util/typed-map';
 
 export type AdapterResponseFieldKind =
-  | 'array'
-  | 'boolean'
-  | 'null'
-  | 'number'
-  | 'object'
-  | 'string';
+  'array' | 'boolean' | 'null' | 'number' | 'object' | 'string';
 
 export interface AdapterResponseField {
   key: string;

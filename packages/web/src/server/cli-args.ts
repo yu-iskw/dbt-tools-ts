@@ -33,8 +33,7 @@ export type ParsedCli =
   | { kind: 'version' };
 
 type RequiredValue =
-  | { ok: false; message: string }
-  | { ok: true; value: string; nextIndex: number };
+  { ok: false; message: string } | { ok: true; value: string; nextIndex: number };
 
 const ENTRYPOINT_VALUE_FLAGS = new Set([
   '--dbt-target',
