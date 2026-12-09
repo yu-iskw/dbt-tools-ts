@@ -1,5 +1,8 @@
 import { getObjectProperty } from '../../util/typed-map';
 
+import type { NodeExecution } from '../execution/analyzer';
+import type { ManifestGraph } from '../manifest/graph';
+import type { ExecutionRow } from '../snapshot/types';
 import type {
   BaseAdapterSearchCriteria,
   BigQuerySearchCriteria,
@@ -12,9 +15,6 @@ import type {
   WarehouseExecutionProfile,
   WarehouseSearchBlock,
 } from './types';
-import type { NodeExecution } from '../execution/analyzer';
-import type { ManifestGraph } from '../manifest/graph';
-import type { ExecutionRow } from '../snapshot/types';
 
 export const COMMON_EXECUTION_SORTS: readonly CommonExecutionSort[] = [
   'execution_time_desc',

@@ -5,9 +5,9 @@ import {
 import { getResourceToolOutputSchema } from '../contracts/resource-details.js';
 import { copyResourceForOutput } from '../discovery/graph-search.js';
 
-import type { UseCase } from './types.js';
 import type { LoadedArtifactWorkspace } from '../artifact-workspace/types.js';
 import type { GetResourceToolOutput } from '../contracts/resource-details.js';
+import type { UseCase } from './types.js';
 
 export const getResourceUseCase: UseCase<GetResourceInputContract, GetResourceToolOutput> = {
   name: 'resource.details',
