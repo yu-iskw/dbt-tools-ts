@@ -3,8 +3,7 @@ import { TEST_RESOURCE_TYPES } from './constants';
 import type { AnalysisState, ExecutionRow } from '@web/types';
 
 export type BriefAction =
-  | { kind: 'node'; nodeId: string }
-  | { kind: 'runs'; status: 'danger' | 'warning' };
+  { kind: 'node'; nodeId: string } | { kind: 'runs'; status: 'danger' | 'warning' };
 
 export interface BriefSegment {
   text: string;

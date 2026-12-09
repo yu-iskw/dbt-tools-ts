@@ -63,19 +63,17 @@ export function getRunsAdapterColumnLayout(rows: ExecutionRow[]): RunsAdapterCol
   const descriptors = getPresentAdapterMetricDescriptors(rows.map((row) => row.adapterMetrics));
 
   const allColumns = descriptors
-    .map(
-      (descriptor): RunsAdapterColumn => ({
-        id: getRunsAdapterColumnId(descriptor.key),
-        key: descriptor.key,
-        label: descriptor.shortLabel,
-        kind: descriptor.kind,
-        align: descriptor.kind === 'number' ? 'end' : 'start',
-        isScalar: true,
-        presenceCount: rows.filter(
-          (row) => getAdapterMetricValue(row.adapterMetrics, descriptor.key) !== undefined,
-        ).length,
-      }),
-    )
+    .map((descriptor): RunsAdapterColumn => ({
+      id: getRunsAdapterColumnId(descriptor.key),
+      key: descriptor.key,
+      label: descriptor.shortLabel,
+      kind: descriptor.kind,
+      align: descriptor.kind === 'number' ? 'end' : 'start',
+      isScalar: true,
+      presenceCount: rows.filter(
+        (row) => getAdapterMetricValue(row.adapterMetrics, descriptor.key) !== undefined,
+      ).length,
+    }))
     .sort((left, right) => {
       const leftPriority = getFieldPriority(left);
       const rightPriority = getFieldPriority(right);

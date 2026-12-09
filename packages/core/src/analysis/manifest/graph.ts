@@ -313,8 +313,7 @@ export class ManifestGraph {
         semantic_model_reference: (sm.model as string) || undefined,
         semantic_model_default_time_dimension:
           ((sm.defaults as Record<string, unknown> | undefined)?.agg_time_dimension as
-            | string
-            | undefined) || undefined,
+            string | undefined) || undefined,
         semantic_model_entities: Array.isArray(sm.entities)
           ? (sm.entities as Array<Record<string, unknown>>)
               .map((entry) => entry.name)
@@ -396,8 +395,7 @@ export class ManifestGraph {
     if (!nodes) return;
     for (const [uniqueId, node] of Object.entries(nodes)) {
       const dep = (node as Record<string, unknown>).depends_on as
-        | { nodes?: string[]; macros?: string[] }
-        | undefined;
+        { nodes?: string[]; macros?: string[] } | undefined;
       if (dep) this.addEdgesFromDependsOn(uniqueId, dep);
     }
   }
@@ -406,8 +404,7 @@ export class ManifestGraph {
     if (!exposures) return;
     for (const [uniqueId, exposure] of Object.entries(exposures)) {
       const dep = (exposure as Record<string, unknown>).depends_on as
-        | { nodes?: string[]; macros?: string[] }
-        | undefined;
+        { nodes?: string[]; macros?: string[] } | undefined;
       if (dep?.nodes) this.addEdgesFromDependsOn(uniqueId, dep);
     }
   }
@@ -416,8 +413,7 @@ export class ManifestGraph {
     if (!metrics) return;
     for (const [uniqueId, metric] of Object.entries(metrics)) {
       const dep = (metric as Record<string, unknown>).depends_on as
-        | { nodes?: string[]; macros?: string[] }
-        | undefined;
+        { nodes?: string[]; macros?: string[] } | undefined;
       if (dep?.nodes) this.addEdgesFromDependsOn(uniqueId, dep);
     }
   }
@@ -603,8 +599,7 @@ export class ManifestGraph {
       for (const [uniqueId, node] of Object.entries(catalog.nodes)) {
         if (this.graph.hasNode(uniqueId)) {
           const columns = (node as unknown as Record<string, unknown>).columns as
-            | Record<string, unknown>
-            | undefined;
+            Record<string, unknown> | undefined;
           this.processCatalogColumns(uniqueId, columns);
         }
       }
@@ -614,8 +609,7 @@ export class ManifestGraph {
       for (const [uniqueId, source] of Object.entries(catalog.sources)) {
         if (this.graph.hasNode(uniqueId)) {
           const columns = (source as unknown as Record<string, unknown>).columns as
-            | Record<string, unknown>
-            | undefined;
+            Record<string, unknown> | undefined;
           this.processCatalogColumns(uniqueId, columns);
         }
       }
