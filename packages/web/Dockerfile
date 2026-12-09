@@ -3,12 +3,12 @@
 # Run:
 #   docker run --rm -p 8080:8080 dbt-tools-web:local
 #
-# lockfileVersion 9.x in pnpm-lock.yaml requires pnpm 9.x.
+# pnpm comes from the root package.json packageManager field (corepack).
 # Runtime: nginx official unprivileged image (non-root); satisfies trivy DS-0002.
 
-FROM node:24.22.1-alpine AS builder
+FROM node:24.24.0-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
+# package.json is copied below; corepack install reads its packageManager pin.
 
 WORKDIR /app
 RUN chown node:node /app
@@ -17,6 +17,8 @@ COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --chown=node:node packages/cli/package.json ./packages/cli/
 COPY --chown=node:node packages/core/package.json ./packages/core/
 COPY --chown=node:node packages/web/package.json ./packages/web/
+
+RUN corepack enable && corepack install
 
 USER node
 
