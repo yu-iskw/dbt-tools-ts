@@ -5,9 +5,9 @@ import {
 } from '../contracts/dependency-query-input.js';
 import { dependencyQueryOutputSchema } from '../contracts/dependency-query.js';
 
-import type { UseCase } from './types.js';
 import type { LoadedArtifactWorkspace } from '../artifact-workspace/types.js';
 import type { DependencyQueryOutputContract } from '../contracts/dependency-query.js';
+import type { UseCase } from './types.js';
 
 function stripUndefinedRecord(value: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};

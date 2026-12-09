@@ -2,10 +2,10 @@ import { getRunSummaryFromSnapshot } from '../analysis/snapshot/run-summary.js';
 import { emptyUseCaseInputSchema } from '../contracts/empty-input.js';
 import { runSummaryOutputSchema } from '../contracts/run-summary.js';
 
-import type { UseCase } from './types.js';
 import type { LoadedArtifactWorkspace } from '../artifact-workspace/types.js';
 import type { EmptyUseCaseInput } from '../contracts/empty-input.js';
 import type { RunSummaryOutput } from '../contracts/run-summary.js';
+import type { UseCase } from './types.js';
 
 export const getRunSummaryUseCase: UseCase<EmptyUseCaseInput, RunSummaryOutput> = {
   name: 'runs.summary',

@@ -1,4 +1,3 @@
-import type { WarehouseLocation } from './warehouse-location';
 import type {
   AdapterResponseField,
   AdapterResponseMetrics,
@@ -7,6 +6,7 @@ import type {
 import type { ExecutionSummary } from '../execution/analyzer';
 import type { NodeExecutionSemantics } from '../execution/semantics';
 import type { BottleneckResult } from '../search/types';
+import type { WarehouseLocation } from './warehouse-location';
 import type { ParsedCatalog } from 'dbt-artifacts-parser/catalog';
 import type { ParsedManifest } from 'dbt-artifacts-parser/manifest';
 import type { ParsedRunResults } from 'dbt-artifacts-parser/run_results';

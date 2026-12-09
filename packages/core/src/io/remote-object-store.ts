@@ -8,8 +8,8 @@ import {
   dbtToolsDebugNow,
 } from '../debug/dbt-tools-debug-log.js';
 
-import type { RemoteObjectMetadata } from './artifact-discovery';
 import type { DbtToolsRemoteSourceConfig } from '../config/dbt-tools-env';
+import type { RemoteObjectMetadata } from './artifact-discovery';
 
 export interface RemoteObjectStoreClient {
   listObjects(bucket: string, prefix: string): Promise<RemoteObjectMetadata[]>;
