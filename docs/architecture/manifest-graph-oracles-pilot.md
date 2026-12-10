@@ -57,11 +57,11 @@ Run the retained property from the repository root:
 pnpm exec vitest run --project @dbt-tools/core graph-traversal.test.ts
 ```
 
-To reproduce the Oracles experiment, apply the [tested patch](manifest-graph-oracles-pilot.patch) in a disposable worktree. Install the exact release after it clears the workspace's quarantine:
+To reproduce the Oracles experiment, apply the [tested patch](manifest-graph-oracles-pilot.patch) to the original pilot commit in a disposable worktree. The patch targets the test and configuration at that revision. Install the exact release after it clears the workspace's quarantine:
 
 ```sh
 patch="$PWD/docs/architecture/manifest-graph-oracles-pilot.patch"
-git worktree add --detach /tmp/dbt-manifest-graph-oracles HEAD
+git worktree add --detach /tmp/dbt-manifest-graph-oracles 360991c75f16d7f56266da0c8e2b6f2e745d4280
 cd /tmp/dbt-manifest-graph-oracles
 git apply "$patch"
 pnpm --filter @dbt-tools/core add -D -E @tanstack/oracles@0.0.5

@@ -21,23 +21,26 @@ type Traversal = {
   withParents: Array<Entry & { parentId: string }>;
 };
 
+const modelIdPrefix = 'model.pilot.';
 const modelName = (index: number) => `model_${index}`;
-const modelId = (index: number) => `model.pilot.${modelName(index)}`;
+const modelId = (index: number) => `${modelIdPrefix}${modelName(index)}`;
 const focusId = ({ focus, parentMasks }: History) =>
   modelId(focus < 0 ? focus : focus % parentMasks.length);
 
 function edgesFor({ parentMasks }: History): Edge[] {
-  return parentMasks.flatMap((mask, child) =>
-    Array.from({ length: child }, (_, parent) => parent)
-      .filter((parent) => (mask & (1 << parent)) !== 0)
-      .map((parent): Edge => [modelId(parent), modelId(child)]),
-  );
+  const edges: Edge[] = [];
+  for (const [child, mask] of parentMasks.entries()) {
+    for (let parent = 0; parent < child; parent++) {
+      if ((mask & (1 << parent)) !== 0) edges.push([modelId(parent), modelId(child)]);
+    }
+  }
+  return edges;
 }
 
 function makeModel(index: number, parents: string[]): Model {
   const name = modelName(index);
   const path = `${name}.sql`;
-  const refs = parents.map((id) => ({ name: id.slice('model.pilot.'.length) }));
+  const refs = parents.map((id) => ({ name: id.slice(modelIdPrefix.length) }));
   const relations = refs.map((ref, i) => `{{ ref('${ref.name}') }} as parent_${i}`);
   const rawCode = `select 1 as id${relations.length ? ` from ${relations.join(' cross join ')}` : ''}`;
   return {
@@ -173,7 +176,7 @@ const cappedChain: History = {
   maxDepth: 2,
 };
 
-const fork: History = {
+const midChain: History = {
   ...cappedChain,
   focus: 1,
 };
@@ -181,7 +184,7 @@ const fork: History = {
 const fixedHistories = {
   shortcut,
   'capped chain': cappedChain,
-  fork,
+  'mid-chain': midChain,
   'upstream diamond': {
     parentMasks: [0, 1, 1, 6],
     focus: 3,
@@ -212,7 +215,7 @@ const runs = 96;
 const calibrations = [
   {
     name: 'drop a transitive result',
-    history: 'capped chain',
+    history: cappedChain,
     difference: 'missing model.pilot.model_2',
     corrupt: (actual: Traversal) => ({
       ...actual,
@@ -221,13 +224,13 @@ const calibrations = [
   },
   {
     name: 'return the opposite direction',
-    history: 'fork',
+    history: midChain,
     difference: 'unexpected model.pilot.model_0',
-    corrupt: () => observeTraversal({ ...fork, direction: 'upstream' }),
+    corrupt: () => observeTraversal({ ...midChain, direction: 'upstream' }),
   },
   {
     name: 'duplicate a result',
-    history: 'shortcut',
+    history: shortcut,
     difference: 'duplicate ID',
     corrupt: (actual: Traversal) => ({
       ...actual,
@@ -236,7 +239,7 @@ const calibrations = [
   },
   {
     name: 'prefer a longer path',
-    history: 'shortcut',
+    history: shortcut,
     difference: 'depth 2, expected 1',
     corrupt: (actual: Traversal) => ({
       ...actual,
@@ -245,7 +248,7 @@ const calibrations = [
   },
   {
     name: 'use a real edge off the shortest path',
-    history: 'shortcut',
+    history: shortcut,
     difference: 'not a shortest-path predecessor',
     corrupt: (actual: Traversal) => ({
       ...actual,
@@ -260,10 +263,9 @@ it('keeps the shorter path when a model is also reachable through another model'
   const actual = observeTraversal(shortcut);
   expect(actual.plain).toHaveLength(2);
   expect(actual.plain).toContainEqual({ nodeId: modelId(2), depth: 1 });
-  expect(traversalViolation(expectedTraversal(shortcut), actual)).toBeUndefined();
 });
 
-it('returns exactly the unique, directed, shortest paths within the requested depth', () => {
+it('returns each reachable node once at its shortest depth in the requested direction and cap', () => {
   fc.assert(
     fc.property(historyArbitrary, (history) => {
       expect(
@@ -277,10 +279,8 @@ it('returns exactly the unique, directed, shortest paths within the requested de
 it.each(calibrations)(
   'rejects a traversal that would $name',
   ({ history, corrupt, difference }) => {
-    const input = Object.entries(fixedHistories).find(([name]) => name === history)?.[1];
-    if (!input) throw new Error(`Unknown history: ${history}`);
-    const expected = expectedTraversal(input);
-    const actual = observeTraversal(input);
+    const expected = expectedTraversal(history);
+    const actual = observeTraversal(history);
     expect(traversalViolation(expected, actual)).toBeUndefined();
     expect(traversalViolation(expected, corrupt(actual))).toContain(difference);
   },
