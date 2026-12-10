@@ -265,6 +265,13 @@ it('keeps the shorter path when a model is also reachable through another model'
   expect(actual.plain).toContainEqual({ nodeId: modelId(2), depth: 1 });
 });
 
+it('returns both immediate parents of the diamond tip', () => {
+  const { plain } = observeTraversal({ ...fixedHistories['upstream diamond'], maxDepth: 1 });
+  expect(plain).toHaveLength(2);
+  expect(plain).toContainEqual({ nodeId: modelId(1), depth: 1 });
+  expect(plain).toContainEqual({ nodeId: modelId(2), depth: 1 });
+});
+
 it('returns each reachable node once at its shortest depth in the requested direction and cap', () => {
   fc.assert(
     fc.property(historyArbitrary, (history) => {
