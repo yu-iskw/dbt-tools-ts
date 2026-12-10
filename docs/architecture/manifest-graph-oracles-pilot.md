@@ -14,6 +14,8 @@ The authority is the [core API table](../../packages/core/README.md#manifestgrap
 
 The first generator sample had no binding caps. Dense graphs can hide depth-limit faults because shortcuts keep every reachable node within the cap. The revised generator mixes arbitrary DAGs with chains and samples cap 1 directly. At the same seed, eight of 96 sampled histories clipped a reachable node, including two upstream histories. Fixed witnesses cover both directions regardless of the sample.
 
+The fixture builder and reference model share the mask decoder. A separate diamond test names both immediate parents explicitly, so the suite catches a decoder that keeps only the first parent even when the model would agree.
+
 The raw core API accepts `number`, although the query contract accepts positive integers only. On `model_0 → model_1 → model_2 → model_3`, caps `0` and `-1` returned `model_1` at depth 1. Cap `1.5` returned `model_1` and `model_2` at depths 1 and 2. On the smaller `model_0 → model_1` graph, `getDownstream(model_0, 0)` still returned `model_1` at depth 1. That conflicts with a literal reading of “depth limit,” but the raw API does not specify whether to reject, round, or return an empty list for these arguments. The property does not codify the observed behavior. Cycles, other resource types, inconsistent dependency metadata, catalog augmentation, subgraphs, and build order remain unchecked by this pilot.
 
 Separate README drift surfaced during the API check. `getSummary()` returns `nodes_by_type`, not `node_counts_by_type`. The `DependencyService` table lists `getUpstreamBuildOrder` and `getDependencyTree`, but the first is a `ManifestGraph` method and the service calls a private `getDependenciesTree` through `getDependencies`. The pilot follows code and leaves these unrelated entries alone.
@@ -57,24 +59,34 @@ Run the retained property from the repository root:
 pnpm exec vitest run --project @dbt-tools/core graph-traversal.test.ts
 ```
 
-To reproduce the Oracles experiment, apply the [tested patch](manifest-graph-oracles-pilot.patch) to the original pilot commit in a disposable worktree. The patch targets the test and configuration at that revision. Install the exact release after it clears the workspace's quarantine:
+To reproduce the Oracles experiment, apply the [snapshot patch](manifest-graph-oracles-pilot.patch) to the pilot's base commit on `main`. The patch contains the preview test, configuration, and locked development dependencies. It does not need the pilot branch's commits. Run from the repository root:
 
 ```sh
-patch="$PWD/docs/architecture/manifest-graph-oracles-pilot.patch"
-git worktree add --detach /tmp/dbt-manifest-graph-oracles 360991c75f16d7f56266da0c8e2b6f2e745d4280
-cd /tmp/dbt-manifest-graph-oracles
-git apply "$patch"
-pnpm --filter @dbt-tools/core add -D -E @tanstack/oracles@0.0.5
-pnpm --filter @dbt-tools/core exec tsc --noEmit -p tsconfig.oracle-pilot.json
-pnpm exec eslint packages/core/src/analysis/manifest/graph-traversal.oracle.test.mts
-pnpm --filter @dbt-tools/core exec oracle-gaps --package . \
-  --source src/analysis/manifest/graph.ts --config vitest.config.ts \
-  --tsconfig tsconfig.oracle-pilot.json --contexts 2 --seed 12026 --no-store
+(
+  set -e
+  patch="$PWD/docs/architecture/manifest-graph-oracles-pilot.patch"
+  revision=7d3d03a92a2287f90bc46d6cf47d53043d9861b0
+  if ! git cat-file -e "$revision^{commit}" 2>/dev/null; then
+    git fetch --depth 1 https://github.com/yu-iskw/dbt-tools-ts "$revision"
+  fi
+  replay=$(mktemp -d)
+  git worktree add --detach "$replay" "$revision"
+  cd "$replay"
+  git apply "$patch"
+  pnpm install --frozen-lockfile
+  pnpm --filter @dbt-tools/core exec tsc --noEmit -p tsconfig.oracle-pilot.json
+  pnpm exec eslint packages/core/src/analysis/manifest/graph-traversal.oracle.test.mts
+  pnpm --filter @dbt-tools/core exec oracle-gaps --package . \
+    --source src/analysis/manifest/graph.ts --config vitest.config.ts \
+    --tsconfig tsconfig.oracle-pilot.json --contexts 2 --seed 12026 --no-store
+)
 ```
 
 Append `--only analysis/manifest/graph.ts:M158` to reproduce the automatic mutation. A successful CLI exit means the run completed, not that no gaps remain.
 
-The measured run used `@tanstack/oracles@0.0.5` in `minimumReleaseAgeExclude` in the disposable worktree while the release was still quarantined. No workspace policy changes are part of the patch.
+The snapshot runs Oracles without the retained fast-check test file. The original run included that file in the ordinary-test baseline. The Oracles-only replay reproduced the same 66 kills, four gaps, and 454 unowned mutants.
+
+The original run used a disposable `minimumReleaseAgeExclude` entry so `pnpm add` could create the lockfile. The snapshot replays that lockfile with a frozen install. It does not change the workspace's release-age policy.
 
 ## Execution cost and recommendation
 
