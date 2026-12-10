@@ -1,0 +1,150 @@
+diff --git a/packages/core/src/analysis/manifest/graph-traversal.test.ts b/packages/core/src/analysis/manifest/graph-traversal.oracle.test.mts
+rename from packages/core/src/analysis/manifest/graph-traversal.test.ts
+rename to packages/core/src/analysis/manifest/graph-traversal.oracle.test.mts
+index 33c3c38..66a8fa6 100644
+--- a/packages/core/src/analysis/manifest/graph-traversal.test.ts
++++ b/packages/core/src/analysis/manifest/graph-traversal.oracle.test.mts
+@@ -1,10 +1,10 @@
+ import { createHash } from 'node:crypto';
+
++import { oracleProperty, pass, violation } from '@tanstack/oracles';
+ import { parseManifest, type Model, type WritableManifest } from 'dbt-artifacts-parser/manifest';
+ import * as fc from 'fast-check';
+-import { expect, it } from 'vitest';
+
+-import { ManifestGraph } from './graph';
++import { ManifestGraph } from './graph.js';
+
+ type Direction = 'downstream' | 'upstream';
+ type History = {
+@@ -256,32 +256,57 @@ const calibrations = [
+   },
+ ] as const;
+
+-it('keeps the shorter path when a model is also reachable through another model', () => {
+-  const actual = observeTraversal(shortcut);
+-  expect(actual.plain).toHaveLength(2);
+-  expect(actual.plain).toContainEqual({ nodeId: modelId(2), depth: 1 });
+-  expect(traversalViolation(expectedTraversal(shortcut), actual)).toBeUndefined();
+-});
+-
+-it('returns exactly the unique, directed, shortest paths within the requested depth', () => {
+-  fc.assert(
+-    fc.property(historyArbitrary, (history) => {
+-      expect(
+-        traversalViolation(expectedTraversal(history), observeTraversal(history)),
+-      ).toBeUndefined();
+-    }),
+-    { seed, numRuns: runs, examples: Object.values(fixedHistories).map((history) => [history]) },
+-  );
+-});
++const checkpoint = 'traversal result';
+
+-it.each(calibrations)(
+-  'rejects a traversal that would $name',
+-  ({ history, corrupt, difference }) => {
+-    const input = Object.entries(fixedHistories).find(([name]) => name === history)?.[1];
+-    if (!input) throw new Error(`Unknown history: ${history}`);
+-    const expected = expectedTraversal(input);
+-    const actual = observeTraversal(input);
+-    expect(traversalViolation(expected, actual)).toBeUndefined();
+-    expect(traversalViolation(expected, corrupt(actual))).toContain(difference);
++oracleProperty({
++  id: 'manifest-graph.traversal',
++  law: {
++    statement:
++      'For every model DAG and positive or omitted depth cap, both variants return each reachable ID in the requested direction exactly once, at its minimum hop count within the cap. Only WithParents returns a predecessor, adjacent on a shortest path.',
++    authority:
++      'Core README API table, ManifestGraph traversal JSDoc, graph.test.ts, and dependency-query-input.ts.',
++    limits:
++      'Small model-only DAGs. No ordering among ties, invalid depth arguments, cyclic artifacts, other resource kinds, build order, or mutable graph and catalog operations.',
++  },
++  owns: [
++    'src/analysis/manifest/graph.ts#ManifestGraph.getDownstream',
++    'src/analysis/manifest/graph.ts#ManifestGraph.getDownstreamWithParents',
++    'src/analysis/manifest/graph.ts#ManifestGraph.getUpstream',
++    'src/analysis/manifest/graph.ts#ManifestGraph.getUpstreamWithParents',
++  ],
++  histories: {
++    arbitrary: historyArbitrary,
++    runs,
++    fixedSeeds: [seed],
++    fixed: Object.entries(fixedHistories).map(([name, history]) => ({ name, history })),
+   },
+-);
++  model: expectedTraversal,
++  driver: (history, observe) => {
++    let result: Traversal;
++    try {
++      result = observeTraversal(history);
++    } catch (error) {
++      observe('production error', error instanceof Error ? error.message : String(error));
++      return;
++    }
++    observe(checkpoint, result);
++  },
++  check: (_history, trace, expected) => {
++    const observation = trace[0];
++    if (observation?.checkpoint !== checkpoint) {
++      return violation(checkpoint, `Expected a traversal result, received ${observation?.value}`);
++    }
++    const difference = traversalViolation(expected, observation.value as Traversal);
++    return difference ? violation(checkpoint, difference) : pass;
++  },
++  calibrations: calibrations.map(({ name, history, difference, corrupt }) => ({
++    name,
++    history: { fixed: history },
++    law: checkpoint,
++    difference,
++    corrupt: ([observation]) =>
++      observation?.checkpoint === checkpoint
++        ? [{ ...observation, value: corrupt(observation.value as Traversal) }]
++        : undefined,
++  })),
++});
+diff --git a/eslint.config.mjs b/eslint.config.mjs
+index 60f3181..cb6a699 100644
+--- a/eslint.config.mjs
++++ b/eslint.config.mjs
+@@ -244,7 +244,7 @@ export default [
+     settings: webImportXSettings,
+   },
+   {
+-    files: ['packages/**/*.test.ts', 'packages/**/*.test.tsx'],
++    files: ['packages/**/*.test.ts', 'packages/**/*.test.tsx', 'packages/core/**/*.oracle.test.mts'],
+     ignores: ['**/dist/**'],
+     languageOptions: {
+       parser: tsparser,
+diff --git a/packages/core/tsconfig.build.json b/packages/core/tsconfig.build.json
+index 0a11719..0a5dbf2 100644
+--- a/packages/core/tsconfig.build.json
++++ b/packages/core/tsconfig.build.json
+@@ -1,4 +1,4 @@
+ {
+   "extends": "./tsconfig.json",
+-  "exclude": ["src/**/*.test.ts"]
++  "exclude": ["src/**/*.test.ts", "src/**/*.oracle.test.mts"]
+ }
+diff --git a/packages/core/vitest.config.ts b/packages/core/vitest.config.ts
+index 4bcc931..005fdd1 100644
+--- a/packages/core/vitest.config.ts
++++ b/packages/core/vitest.config.ts
+@@ -11,7 +11,7 @@ export default mergeConfig(
+     root: packageRoot,
+     test: {
+       name: '@dbt-tools/core',
+-      include: ['src/**/*.test.ts'],
++      include: ['src/**/*.test.ts', 'src/**/*.oracle.test.mts'],
+     },
+   }),
+ );
+diff --git a/packages/core/tsconfig.oracle-pilot.json b/packages/core/tsconfig.oracle-pilot.json
+new file mode 100644
+index 0000000..2c9f3a9
+--- /dev/null
++++ b/packages/core/tsconfig.oracle-pilot.json
+@@ -0,0 +1,4 @@
++{
++  "extends": "./tsconfig.json",
++  "include": ["src/analysis/manifest/graph-traversal.oracle.test.mts"]
++}
