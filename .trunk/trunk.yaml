@@ -47,7 +47,7 @@ lint:
     - osv-scanner@2.3.8
     - yamllint@1.38.0
     - git-diff-check
-    - prettier@3.8.3
+    - prettier@3.10.2
 actions:
   enabled:
     - trunk-upgrade-available
