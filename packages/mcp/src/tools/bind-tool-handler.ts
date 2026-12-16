@@ -1,7 +1,7 @@
 import { progressExtraFromContext } from '../progress/map-load-progress.js';
 
-import type { McpJsonToolResult } from './tool-handlers.js';
 import type { McpToolProgressExtra } from '../progress/map-load-progress.js';
+import type { McpJsonToolResult } from './tool-handlers.js';
 import type { ServerContext } from '@modelcontextprotocol/server';
 
 type ToolInput = Record<string, unknown>;

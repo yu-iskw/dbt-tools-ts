@@ -2,6 +2,7 @@ import { buildNodeExecutionSemantics } from '../execution/semantics';
 
 import { inferPackageNameFromUniqueId, inferResourceTypeFromId } from './shared';
 
+import type { NodeExecutionSemantics } from '../execution/semantics';
 import type {
   GraphLike,
   GraphologyAttrsGraph,
@@ -9,7 +10,6 @@ import type {
   NeighborGraph,
 } from './internal';
 import type { GanttItem } from './types';
-import type { NodeExecutionSemantics } from '../execution/semantics';
 
 /** Graphology view needed to walk sources and outbound dependency edges. */
 type GraphologySourceDependentsGraph = GraphologyAttrsGraph &

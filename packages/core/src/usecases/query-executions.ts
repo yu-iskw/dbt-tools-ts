@@ -5,9 +5,9 @@ import {
   toQueryExecutionsRequest,
 } from '../contracts/query-executions-input.js';
 
-import type { UseCase } from './types.js';
 import type { LoadedArtifactWorkspace } from '../artifact-workspace/types.js';
 import type { QueryExecutionsOutputContract } from '../contracts/execution-query.js';
+import type { UseCase } from './types.js';
 import type { z } from 'zod/v4';
 
 type QueryExecutionsInputContract = z.infer<typeof queryExecutionsInputSchema>;

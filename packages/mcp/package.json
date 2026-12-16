@@ -19,7 +19,7 @@
   },
   "homepage": "https://yu-iskw.github.io/dbt-tools-ts/",
   "engines": {
-    "node": ">=24.22.1"
+    "node": ">=24.24.0"
   },
   "type": "module",
   "bin": {

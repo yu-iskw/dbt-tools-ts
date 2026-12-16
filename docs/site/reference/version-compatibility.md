@@ -2,11 +2,11 @@
 
 ## Node.js
 
-dbt-tools requires Node.js 24.22.1 or later (Node 18, 20, and 25 are EOL). The exact version used by the maintainers is recorded in `.node-version` at the repository root.
+dbt-tools requires Node.js 24.24.0 or later (Node 18, 20, and 25 are EOL). The exact version used by the maintainers is recorded in `.node-version` at the repository root.
 
 | dbt-tools package version | Minimum Node.js |
 | ------------------------- | --------------- |
-| Current                   | 24.22.1         |
+| Current                   | 24.24.0         |
 
 ## dbt artifact schema versions
 

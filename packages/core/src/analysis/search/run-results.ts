@@ -7,6 +7,11 @@ import {
   resolveWarehouseSearchPlan,
 } from './warehouse';
 
+import type { AdapterMetricSortKey } from '../adapter/descriptors';
+import type { AdapterResponseMetrics } from '../adapter/metrics';
+import type { NodeExecution } from '../execution/analyzer';
+import type { ManifestGraph } from '../manifest/graph';
+import type { ExecutionRow } from '../snapshot/types';
 import type {
   AdapterHeavyMetric,
   BottleneckNode,
@@ -18,11 +23,6 @@ import type {
   WarehouseAdapterType,
   WarehouseSearchBlock,
 } from './types';
-import type { AdapterMetricSortKey } from '../adapter/descriptors';
-import type { AdapterResponseMetrics } from '../adapter/metrics';
-import type { NodeExecution } from '../execution/analyzer';
-import type { ManifestGraph } from '../manifest/graph';
-import type { ExecutionRow } from '../snapshot/types';
 
 /**
  * Simple glob match: * matches any chars. Avoids ReDoS from dynamic RegExp.

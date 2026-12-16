@@ -9,8 +9,8 @@ import {
 } from '../contracts/search-resources.js';
 import { searchResourcesInGraph } from '../discovery/graph-search.js';
 
-import type { UseCase } from './types.js';
 import type { LoadedArtifactWorkspace } from '../artifact-workspace/types.js';
+import type { UseCase } from './types.js';
 
 export const searchResourcesUseCase: UseCase<
   SearchResourcesInputContract,
