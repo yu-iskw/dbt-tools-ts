@@ -35,6 +35,8 @@ export default {
   test: {
     exclude: ['.trunk/**', '**/node_modules/**'],
     pool: 'threads' as const,
+    // Workers reuse one module graph. Files that call vi.mock stay in an isolated project.
+    isolate: false,
   },
   server: {
     deps: {
