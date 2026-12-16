@@ -101,6 +101,9 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
+  /* Motion — easing curves (theme-invariant) */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   /* Typography — font families */
   --font-sans: 'IBM Plex Sans', 'Avenir Next', 'Segoe UI', sans-serif;
   --font-display: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
