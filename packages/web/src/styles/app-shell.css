@@ -1906,7 +1906,14 @@ details.timeline-filter-accordion .timeline-controls {
     transform: translateX(-100%);
 
     /* Override existing sticky/transition: swap to transform-only transition */
-    transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 240ms var(--ease-drawer);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-frame:not(.app-frame--sidebar-collapsed) .app-sidebar,
+    .app-frame--sidebar-collapsed .app-sidebar {
+      transition: none;
+    }
   }
 
   /* Slide sidebar in when nav is open */
