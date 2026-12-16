@@ -226,8 +226,7 @@ function rawAdapterFieldCapturedByNormalizedMetrics(
   const key = field.key;
   if (key.includes('.')) return false;
   const metricKey = getObjectProperty(RAW_ADAPTER_FIELD_KEY_TO_METRIC_KEY, key) as
-    | AdapterMetricKey
-    | undefined;
+    AdapterMetricKey | undefined;
   if (metricKey === undefined) return false;
   return getAdapterMetricValue(metrics, metricKey) !== undefined;
 }
