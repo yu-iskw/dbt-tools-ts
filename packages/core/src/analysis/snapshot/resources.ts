@@ -11,6 +11,7 @@ import {
 import { buildTestAttachedTargetDisplay } from './test-target';
 import { buildWarehouseLocation } from './warehouse-location';
 
+import type { NodeExecution } from '../execution/analyzer';
 import type { GraphLike, ManifestEntryLookup } from './internal';
 import type {
   AnalysisArtifactInputs,
@@ -19,7 +20,6 @@ import type {
   ResourceNode,
   SourceFreshnessDetails,
 } from './types';
-import type { NodeExecution } from '../execution/analyzer';
 
 function optionalStringField(obj: Record<string, unknown>, key: string): string | null {
   const v = getObjectProperty(obj, key);

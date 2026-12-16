@@ -25,6 +25,7 @@ import {
   statusTone,
 } from './shared';
 
+import type { ExecutionSummary } from '../execution/analyzer';
 import type { GraphLike, GraphologyAttrsGraph, NeighborGraph } from './internal';
 import type {
   AnalysisArtifactInputs,
@@ -32,7 +33,6 @@ import type {
   AnalysisSnapshotBuildTimings,
   ParsedAnalysisArtifactInputs,
 } from './types';
-import type { ExecutionSummary } from '../execution/analyzer';
 import type { ParsedCatalog } from 'dbt-artifacts-parser/catalog';
 import type { ParsedManifest } from 'dbt-artifacts-parser/manifest';
 import type { ParsedRunResults } from 'dbt-artifacts-parser/run_results';

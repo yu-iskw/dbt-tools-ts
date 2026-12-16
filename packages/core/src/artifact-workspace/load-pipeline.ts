@@ -33,8 +33,8 @@ import {
 import { readValidatedUtf8 } from '../io/safe-fs';
 import { parseUntrustedJson } from '../node/parse-untrusted-json.js';
 
-import type { DiscoveredSource, LoadedArtifactWorkspace, ResolvedArtifactRun } from './types.js';
 import type { ArtifactLoadPhase } from '../progress/artifact-load-progress.js';
+import type { DiscoveredSource, LoadedArtifactWorkspace, ResolvedArtifactRun } from './types.js';
 
 export function decodeJson(bytes: Uint8Array): Record<string, unknown> {
   return parseUntrustedJson(Buffer.from(bytes).toString('utf8')) as Record<string, unknown>;
