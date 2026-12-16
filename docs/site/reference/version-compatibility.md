@@ -19,7 +19,7 @@ dbt-tools parses artifact files produced by dbt. The minimum supported manifest 
 | `catalog.json`     | v1                           |
 | `sources.json`     | v3                           |
 
-The **enforced** gate is **manifest schema ≥ v10**, applied when analysis builds `ManifestGraph` (for example `summary`, `discover`, `explain`, MCP `dbt_tools_set_target`, or a web workspace load). dbt-tools does not reject artifacts based on `metadata.dbt_version`. **dbt 1.10.0** is recommended messaging (docs and error text), not a hard dbt-version check. With `dbt-artifacts-parser` 0.7.0, artifacts through **dbt Core 1.12** are in the supported schema range. Manifest **v9 and older** fail at that graph-load step with an unsupported-version error.
+The **enforced** gate is **manifest schema ≥ v10**, applied when analysis builds `ManifestGraph` (for example `summary`, `discover`, `explain`, MCP `dbt_tools_set_target`, or a web workspace load). dbt-tools does not reject artifacts based on `metadata.dbt_version`. **dbt 1.10.0** is recommended messaging (docs and error text), not a hard dbt-version check. With `dbt-artifacts-parser` 0.9.0, artifacts through **dbt Core 1.12** are in the supported schema range. That parser release also accepts dbt 2 `freshness.json` (schema v0). dbt-tools still reads source freshness from `sources.json` when that file is present. Manifest **v9 and older** fail at that graph-load step with an unsupported-version error.
 
 To confirm which artifact schema version your dbt project produces, check the `metadata.dbt_schema_version` field:
 
