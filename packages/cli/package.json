@@ -41,7 +41,7 @@
     "dbt-artifacts-parser": "^0.7.0"
   },
   "devDependencies": {
-    "@types/node": "^25.5.2",
+    "@types/node": "^26.6.11",
     "typescript": "^6.0.2",
     "vitest": "^5.1.2"
   },
