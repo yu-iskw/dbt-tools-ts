@@ -12,8 +12,8 @@ import { coerceAdapterResponseInput, isAdapterResponseObject } from '../metrics'
 
 import { adapterResponseParserRegistry } from './dispatch';
 
-import type { AdapterResponseContext } from './types';
 import type { AdapterResponseMetrics } from '../metrics';
+import type { AdapterResponseContext } from './types';
 
 /**
  * Normalize adapter_response with optional adapter type context.

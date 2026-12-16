@@ -4,13 +4,13 @@ import { hasCycle, topologicalSort } from 'graphology-dag';
 import { getObjectProperty, incrementMapCount, recordFromMap } from '../../util/typed-map';
 import { isSupportedVersion, getVersionInfo, MIN_SUPPORTED_SCHEMA_VERSION } from '../../version';
 
-import type { ColumnDependencyMap } from './sql-analyzer';
 import type {
   GraphNodeAttributes,
   GraphEdgeAttributes,
   GraphSummary,
   DbtResourceType,
 } from '../../types';
+import type { ColumnDependencyMap } from './sql-analyzer';
 import type { ParsedCatalog } from 'dbt-artifacts-parser/catalog';
 import type { ParsedManifest } from 'dbt-artifacts-parser/manifest';
 
