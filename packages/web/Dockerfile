@@ -12,6 +12,9 @@
 
 FROM node:24.23.0-bookworm-slim AS builder
 
+# Bash so the checksum pipe fails the build when grep or sha256sum fails.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
 # package.json is copied below; corepack install reads its packageManager pin.
 ARG NODE_VERSION=24.24.0
 RUN set -eux; \
@@ -61,4 +64,4 @@ USER nginx
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- http://127.0.0.1:8080/ > /dev/null || exit 1
+    CMD ["wget", "-qO-", "http://127.0.0.1:8080/"]

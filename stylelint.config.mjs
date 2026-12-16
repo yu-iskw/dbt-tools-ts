@@ -1,6 +1,6 @@
 /** @type {import('stylelint').Config} */
 export default {
-  // stylelint-config-prettier targets Stylelint <16 (stylistic rules removed in 16+); Standard v40 aligns with Sl 17.
+  // stylelint-config-prettier targets Stylelint <16 (stylistic rules removed in 16+); Standard v41 aligns with Stylelint 18.
   extends: ['stylelint-config-standard'],
   plugins: ['stylelint-declaration-strict-value'],
   ignoreFiles: [

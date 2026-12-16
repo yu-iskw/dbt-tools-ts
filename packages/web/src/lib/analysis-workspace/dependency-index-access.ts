@@ -11,6 +11,5 @@ export function getDependencyRelation(
   nodeId: string,
 ): DependencyRelation | undefined {
   return getObjectProperty(index as Record<string, unknown>, nodeId) as
-    | DependencyRelation
-    | undefined;
+    DependencyRelation | undefined;
 }

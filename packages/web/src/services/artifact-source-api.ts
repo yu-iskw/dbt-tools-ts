@@ -331,8 +331,7 @@ export async function discoverArtifactSourceFromApi(
   });
 
   const data = (await response.json().catch(() => ({}))) as
-    | ArtifactSourceDiscoveryResult
-    | { error?: string };
+    ArtifactSourceDiscoveryResult | { error?: string };
 
   if (!response.ok) {
     throw new Error(errorMessageFromArtifactSourceJson(data, 'Failed to discover artifact source'));
@@ -369,8 +368,7 @@ export async function configureArtifactSourceFromApi(
   });
 
   const data = (await response.json().catch(() => ({}))) as
-    | ArtifactSourceStatus
-    | { error?: string };
+    ArtifactSourceStatus | { error?: string };
 
   if (!response.ok) {
     throw new Error(
