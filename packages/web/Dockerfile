@@ -3,12 +3,12 @@
 # Run:
 #   docker run --rm -p 8080:8080 dbt-tools-web:local
 #
-# lockfileVersion 9.x in pnpm-lock.yaml requires pnpm 9.x.
+# pnpm version must match root package.json packageManager (GHSA-288g-9q44-phgg).
 # Runtime: nginx official unprivileged image (non-root); satisfies trivy DS-0002.
 
 FROM node:24.22.1-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
+RUN corepack enable && corepack prepare pnpm@11.29.1 --activate
 
 WORKDIR /app
 RUN chown node:node /app
