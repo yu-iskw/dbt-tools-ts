@@ -53,11 +53,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build packages
-        run: pnpm build
-
       - name: Run tests with coverage
         run: pnpm coverage:report
+
+      - name: Build @dbt-tools/core
+        run: pnpm --filter @dbt-tools/core build
 
       - name: MCP protocol smoke
         run: pnpm smoke:mcp
